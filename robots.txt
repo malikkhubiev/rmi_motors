@@ -1,7 +1,10 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /leads.php
 Disallow: /api/
 Disallow: /lib/
+Disallow: /config.php
+
 
 Sitemap: https://rmi.malik-khubiev.ru/sitemap.xml
