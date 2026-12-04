@@ -119,7 +119,7 @@ if (admin_logged_in()) {
     try {
         $leads = list_leads(app_db());
     } catch (Throwable $e) {
-        $flashError = 'Не удалось подключиться к MySQL. Проверьте блок db в config.php';
+        $flashError = 'Не удалось подключиться к MySQL: ' . $e->getMessage();
     }
 }
 

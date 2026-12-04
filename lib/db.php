@@ -9,15 +9,19 @@ function db(array $config): PDO
         return $pdo;
     }
 
+    if (!extension_loaded('pdo_mysql')) {
+        throw new RuntimeException('На хостинге не включён модуль pdo_mysql');
+    }
+
     $db = $config['db'] ?? null;
     if (!is_array($db)) {
         throw new RuntimeException('В config.php нет блока db');
     }
 
-    $host = (string) ($db['host'] ?? 'localhost');
+    $host = trim((string) ($db['host'] ?? 'localhost'));
     $port = (int) ($db['port'] ?? 3306);
-    $name = (string) ($db['name'] ?? '');
-    $user = (string) ($db['user'] ?? '');
+    $name = trim((string) ($db['name'] ?? ''));
+    $user = trim((string) ($db['user'] ?? ''));
     $pass = (string) ($db['pass'] ?? '');
     $charset = (string) ($db['charset'] ?? 'utf8mb4');
 
@@ -25,15 +29,45 @@ function db(array $config): PDO
         throw new RuntimeException('Заполните db.name и db.user в config.php');
     }
 
-    $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', $host, $port, $name, $charset);
-    $pdo = new PDO($dsn, $user, $pass, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES => false,
-    ]);
+    $hostsToTry = [$host];
+    if ($host === 'localhost') {
+        $hostsToTry[] = '127.0.0.1';
+    } elseif ($host === '127.0.0.1') {
+        $hostsToTry[] = 'localhost';
+    }
 
-    ensure_leads_schema($pdo);
-    return $pdo;
+    $lastError = null;
+    foreach ($hostsToTry as $tryHost) {
+        try {
+            // На shared-хостинге localhost лучше без port — иначе ломается сокет
+            if ($tryHost === 'localhost') {
+                $dsn = sprintf('mysql:host=%s;dbname=%s;charset=%s', $tryHost, $name, $charset);
+            } else {
+                $dsn = sprintf(
+                    'mysql:host=%s;port=%d;dbname=%s;charset=%s',
+                    $tryHost,
+                    $port,
+                    $name,
+                    $charset
+                );
+            }
+
+            $pdo = new PDO($dsn, $user, $pass, [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES => false,
+            ]);
+
+            ensure_leads_schema($pdo);
+            return $pdo;
+        } catch (Throwable $e) {
+            $lastError = $e;
+            $pdo = null;
+        }
+    }
+
+    $message = $lastError ? $lastError->getMessage() : 'Неизвестная ошибка MySQL';
+    throw new RuntimeException('MySQL: ' . $message, 0, $lastError ?: null);
 }
 
 function ensure_leads_schema(PDO $pdo): void
