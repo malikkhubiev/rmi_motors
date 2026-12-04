@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /lib/
 
-Sitemap: https://mussamotors.ru/sitemap.xml
+Sitemap: https://rmi.malik-khubiev.ru/sitemap.xml

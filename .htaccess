@@ -1,0 +1,9 @@
+# Защита конфигов и библиотек
+<FilesMatch "^(config\.php|config\.example\.php)$">
+    Require all denied
+</FilesMatch>
+
+RewriteEngine On
+
+# Закрыть прямой доступ к /lib
+RewriteRule ^lib/ - [F,L]
