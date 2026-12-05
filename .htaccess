@@ -1,1 +1,6 @@
 DirectoryIndex index.html index.php
+
+# LLM / markdown discovery
+AddType text/plain;charset=UTF-8 .txt
+AddType text/markdown;charset=UTF-8 .md
+AddType application/manifest+json .webmanifest

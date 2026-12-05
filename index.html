@@ -114,9 +114,14 @@
     <meta property="og:title" content="Предпродажная подготовка автомобиля в Черкесске - RMI Motors">
     <meta property="og:description" content="Подготовка авто к продаже за 1–2 дня: полировка фар, удаление сколов без покраски и мелкий ремонт перед продажей в Черкесске.">
     <meta property="og:url" content="https://rmi.malik-khubiev.ru/">
+    <meta property="og:image" content="https://rmi.malik-khubiev.ru/img/main.webp">
+    <meta property="og:image:alt" content="Предпродажная подготовка автомобиля в RMI Motors, Черкесск">
     <meta property="og:locale" content="ru_RU">
     <meta property="og:site_name" content="RMI Motors">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Предпродажная подготовка автомобиля в Черкесске - RMI Motors">
+    <meta name="twitter:description" content="Подготовка авто к продаже за 1–2 дня: полировка фар, удаление сколов без покраски и мелкий ремонт перед продажей в Черкесске.">
+    <meta name="twitter:image" content="https://rmi.malik-khubiev.ru/img/main.webp">
     <meta name="apple-mobile-web-app-title" content="RMI Motors" />
     <link rel="icon" type="image/x-icon" href="./img/favicon.ico">
     <link rel="icon" type="image/png" href="./img/favicon-96x96.png" sizes="96x96" />
@@ -125,6 +130,8 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./img/apple-touch-icon.png" />
     <link rel="manifest" href="./site.webmanifest" />
     <link rel="canonical" href="https://rmi.malik-khubiev.ru/">
+    <link rel="describedby" href="https://rmi.malik-khubiev.ru/llms.txt">
+    <link rel="alternate" type="text/markdown" href="https://rmi.malik-khubiev.ru/index.md">
     <title>Предпродажная подготовка автомобиля в Черкесске - RMI Motors</title>
     <style>
         @font-face {
@@ -749,7 +756,7 @@
                 width="1230" 
                 height="1230" 
                 style="width: 100%; height: auto;" 
-                alt="Описание картинки"
+                alt="Предпродажная подготовка автомобиля в RMI Motors, Черкесск"
             >
 
             <!-- Список услуг — 3 направления (блоки) -->
@@ -932,7 +939,7 @@
 
             <!-- Футер -->
             <div class="footer-note">
-                RMI Motors · <span id="workStatus">работаем ежедневно</span> · предпродажная подготовка
+                RMI Motors · <span id="workStatus">ежедневно 10:00–21:00, пт — выходной</span> · предпродажная подготовка
                 <br><span style="font-size:0.8rem;">© 2026 · +7 928 388-08-85 · Черкесск, территория ГСК Восток-5, 672</span>
             </div>
         </div>
@@ -943,11 +950,19 @@
             const statusEl = document.getElementById('workStatus');
             if (statusEl) {
                 const now = new Date();
+                const day = now.getDay(); // 0 вс … 5 пт … 6 сб
                 const hour = now.getHours();
-                if (hour >= 9 && hour < 21) {
+                const fridayClosed = day === 5;
+                const withinHours = hour >= 10 && hour < 21;
+                if (fridayClosed) {
+                    statusEl.textContent = 'пятница — выходной · заявки онлайн';
+                } else if (withinHours) {
                     statusEl.textContent = 'открыто · заявки онлайн';
+                } else if (day === 4) {
+                    // четверг вне часов → следующий рабочий день суббота
+                    statusEl.textContent = 'запись 24/7 · сб с 10:00';
                 } else {
-                    statusEl.textContent = 'запись 24/7';
+                    statusEl.textContent = 'запись 24/7 · заявки онлайн';
                 }
             }
 

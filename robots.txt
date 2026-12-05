@@ -1,10 +1,17 @@
 User-agent: *
 Allow: /
+Allow: /llms.txt
+Allow: /ai.txt
+Allow: /index.md
 Disallow: /admin/
 Disallow: /leads.php
 Disallow: /api/
 Disallow: /lib/
 Disallow: /config.php
-
+Disallow: /db-check.php
 
 Sitemap: https://rmi.malik-khubiev.ru/sitemap.xml
+
+# LLM / AI discovery
+# https://rmi.malik-khubiev.ru/llms.txt
+# https://rmi.malik-khubiev.ru/ai.txt
