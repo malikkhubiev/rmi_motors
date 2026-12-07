@@ -4,3 +4,31 @@ DirectoryIndex index.html index.php
 AddType text/plain;charset=UTF-8 .txt
 AddType text/markdown;charset=UTF-8 .md
 AddType application/manifest+json .webmanifest
+
+Options -MultiViews
+RewriteEngine On
+
+# /index.html → /
+RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+RewriteRule ^index\.html$ / [R=301,L]
+
+# /legal/*.html → канонические URL в корне
+RewriteCond %{THE_REQUEST} \s/+legal/(offer|privacy|consent)\.html[\s?] [NC]
+RewriteRule ^legal/(offer|privacy|consent)\.html$ /$1.html [R=301,L]
+
+# Файлы лежат в legal/ — URL остаются /privacy.html и т.д.
+RewriteRule ^offer\.html$ /legal/offer.html [L]
+RewriteRule ^privacy\.html$ /legal/privacy.html [L]
+RewriteRule ^consent\.html$ /legal/consent.html [L]
+
+# Секреты и библиотеки не отдаём как статику
+<Files "config.php">
+  Require all denied
+</Files>
+<IfModule !mod_authz_core.c>
+  <Files "config.php">
+    Order allow,deny
+    Deny from all
+  </Files>
+</IfModule>
+RewriteRule ^lib/ - [F,L]

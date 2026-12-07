@@ -1,20 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <!-- Yandex.Metrika counter -->
-    <script type="text/javascript">
-        (function(m,e,t,r,i,k,a){
-            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-            m[i].l=1*new Date();
-            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114172766', 'ym');
-
-        ym(114172766, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
-    </script>
-    <noscript><div><img src="https://mc.yandex.ru/watch/114172766" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-    <!-- /Yandex.Metrika counter -->
-    <!-- UTM → Яндекс Метрика (без счётчика Авито) -->
+    <!-- UTM / yclid: метрика грузится только после согласия (js/consent.js) -->
     <script>
         (function () {
             var METRIKA_ID = 114172766;
@@ -92,6 +79,10 @@
                 utm: utm,
                 yclid: yclid,
                 getPayload: function () {
+                    var analyticsOk = !!(window.RmiConsent && window.RmiConsent.hasAnalytics && window.RmiConsent.hasAnalytics());
+                    if (!analyticsOk) {
+                        return { utm: {}, yclid: '', ym_client_id: '' };
+                    }
                     return {
                         utm: utm,
                         yclid: yclid || getYclid(),
@@ -100,8 +91,23 @@
                 }
             };
 
-            sendVisitParams();
-            setTimeout(sendVisitParams, 1500);
+            function afterAnalytics() {
+                sendVisitParams();
+                setTimeout(sendVisitParams, 1500);
+            }
+
+            if (window.RmiConsent && typeof window.RmiConsent.whenAnalytics === 'function') {
+                window.RmiConsent.whenAnalytics(afterAnalytics);
+            } else {
+                document.addEventListener('rmi:analytics-consent', function (e) {
+                    if (e && e.detail && e.detail.ok) afterAnalytics();
+                });
+                document.addEventListener('DOMContentLoaded', function () {
+                    if (window.RmiConsent && typeof window.RmiConsent.whenAnalytics === 'function') {
+                        window.RmiConsent.whenAnalytics(afterAnalytics);
+                    }
+                });
+            }
         })();
     </script>
     <meta charset="UTF-8">
@@ -133,6 +139,7 @@
     <link rel="describedby" href="https://rmi.malik-khubiev.ru/llms.txt">
     <link rel="alternate" type="text/markdown" href="https://rmi.malik-khubiev.ru/index.md">
     <title>Предпродажная подготовка автомобиля в Черкесске - RMI Motors</title>
+    <script src="./js/consent.js?v=20261207legal" defer></script>
     <style>
         @font-face {
             font-family: 'TikTokSans';
@@ -695,6 +702,28 @@
         .lead-form__msg.err { color: #8b1e1e; }
         .lead-form--dark .lead-form__msg.ok { color: #9fdfb4; }
         .lead-form--dark .lead-form__msg.err { color: #ffb4b4; }
+        .lead-check {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 8px 0 14px;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            letter-spacing: 0;
+            text-transform: none;
+            font-weight: 400;
+        }
+        .lead-check input[type="checkbox"] {
+            margin-top: 3px;
+            width: 18px;
+            height: 18px;
+            flex: 0 0 auto;
+            accent-color: #000;
+        }
+        .lead-check a { color: inherit; text-decoration: underline; }
+        .lead-form--dark .lead-check { color: rgba(255,255,255,.88); }
+        .lead-form--dark .lead-check input[type="checkbox"] { accent-color: #fff; }
+        .footer-note a { color: inherit; text-decoration: underline; }
         .phone-plain {
             text-decoration: none;
             color: #000;
@@ -745,6 +774,10 @@
                         <label for="lead-phone-top">Телефон</label>
                         <input id="lead-phone-top" type="tel" name="phone" autocomplete="tel" inputmode="tel" required placeholder="+7 9XX XXX-XX-XX">
                     </div>
+                    <label class="lead-check">
+                        <input type="checkbox" name="consent_pd" value="1" required>
+                        <span>Даю <a href="./consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a>, принимаю <a href="./privacy.html" target="_blank" rel="noopener">политику</a> и <a href="./offer.html" target="_blank" rel="noopener">оферту</a></span>
+                    </label>
                     <button class="lead-form__submit" type="submit">Оставить заявку</button>
                     <div class="lead-form__msg" aria-live="polite"></div>
                 </form>
@@ -928,6 +961,10 @@
                         <label for="lead-phone-bottom">Телефон</label>
                         <input id="lead-phone-bottom" type="tel" name="phone" autocomplete="tel" inputmode="tel" required placeholder="+7 9XX XXX-XX-XX">
                     </div>
+                    <label class="lead-check">
+                        <input type="checkbox" name="consent_pd" value="1" required>
+                        <span>Даю <a href="./consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a>, принимаю <a href="./privacy.html" target="_blank" rel="noopener">политику</a> и <a href="./offer.html" target="_blank" rel="noopener">оферту</a></span>
+                    </label>
                     <button class="lead-form__submit" type="submit">Оставить заявку</button>
                     <div class="lead-form__msg" aria-live="polite"></div>
                 </form>
@@ -939,7 +976,8 @@
 
             <!-- Футер -->
             <div class="footer-note">
-                RMI Motors · <span id="workStatus">ежедневно 10:00–21:00, пт — выходной</span> · предпродажная подготовка
+                RMI Motors · ИП Хубиев М. М. · <span id="workStatus">ежедневно 10:00–21:00, пт — выходной</span>
+                <br><span style="font-size:0.8rem;"><a href="./offer.html">Оферта</a> · <a href="./privacy.html">Персональные данные</a> · <a href="./consent.html">Согласие</a></span>
                 <br><span style="font-size:0.8rem;">© 2026 · +7 928 388-08-85 · Черкесск, территория ГСК Восток-5, 672</span>
             </div>
         </div>
@@ -980,11 +1018,17 @@
                     const name = (form.querySelector('[name="name"]') || {}).value || '';
                     const phone = (form.querySelector('[name="phone"]') || {}).value || '';
                     const company = (form.querySelector('[name="company"]') || {}).value || '';
+                    const consentBox = form.querySelector('[name="consent_pd"]');
                     const attribution = (window.rmiAttribution && window.rmiAttribution.getPayload)
                         ? window.rmiAttribution.getPayload()
                         : { utm: {}, yclid: '', ym_client_id: '' };
+                    const analyticsOk = !!(window.RmiConsent && window.RmiConsent.hasAnalytics && window.RmiConsent.hasAnalytics());
 
                     setMsg(form, '');
+                    if (!consentBox || !consentBox.checked) {
+                        setMsg(form, 'Отметьте согласие на обработку персональных данных', 'err');
+                        return;
+                    }
                     if (submit) submit.disabled = true;
 
                     try {
@@ -995,6 +1039,10 @@
                                 name: name.trim(),
                                 phone: phone.trim(),
                                 company: company,
+                                consent_pd: true,
+                                consent_pd_at: new Date().toISOString(),
+                                consent_version: '2026-12-07',
+                                analytics_consent: analyticsOk,
                                 utm: attribution.utm || {},
                                 yclid: attribution.yclid || '',
                                 ym_client_id: attribution.ym_client_id || ''

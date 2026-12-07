@@ -25,6 +25,10 @@ function lead_from_row(array $row): array
         ],
         'ip' => (string) ($row['ip'] ?? ''),
         'user_agent' => (string) ($row['user_agent'] ?? ''),
+        'consent_pd' => !empty($row['consent_pd']),
+        'consent_pd_at' => (string) ($row['consent_pd_at'] ?? ''),
+        'consent_version' => (string) ($row['consent_version'] ?? ''),
+        'analytics_consent' => !empty($row['analytics_consent']),
     ];
 }
 
@@ -52,13 +56,15 @@ function create_lead(PDO $pdo, array $lead): void
             conversion_sent, conversion_error, conversion_via,
             ym_client_id, yclid,
             utm_source, utm_medium, utm_campaign, utm_content, utm_term,
-            ip, user_agent
+            ip, user_agent,
+            consent_pd, consent_pd_at, consent_version, analytics_consent
         ) VALUES (
             :id, :name, :phone, :created_at, :status, :paid_at,
             :conversion_sent, :conversion_error, :conversion_via,
             :ym_client_id, :yclid,
             :utm_source, :utm_medium, :utm_campaign, :utm_content, :utm_term,
-            :ip, :user_agent
+            :ip, :user_agent,
+            :consent_pd, :consent_pd_at, :consent_version, :analytics_consent
         )'
     );
     $stmt->execute([
@@ -80,6 +86,10 @@ function create_lead(PDO $pdo, array $lead): void
         ':utm_term' => (string) ($utm['utm_term'] ?? ''),
         ':ip' => $lead['ip'] ?? '',
         ':user_agent' => $lead['user_agent'] ?? '',
+        ':consent_pd' => !empty($lead['consent_pd']) ? 1 : 0,
+        ':consent_pd_at' => $lead['consent_pd_at'] ?? null,
+        ':consent_version' => $lead['consent_version'] ?? null,
+        ':analytics_consent' => !empty($lead['analytics_consent']) ? 1 : 0,
     ]);
 }
 

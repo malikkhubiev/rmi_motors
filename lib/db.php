@@ -92,9 +92,31 @@ function ensure_leads_schema(PDO $pdo): void
             utm_term VARCHAR(255) NULL,
             ip VARCHAR(45) NULL,
             user_agent VARCHAR(255) NULL,
+            consent_pd TINYINT(1) NOT NULL DEFAULT 0,
+            consent_pd_at VARCHAR(40) NULL,
+            consent_version VARCHAR(32) NULL,
+            analytics_consent TINYINT(1) NOT NULL DEFAULT 0,
             PRIMARY KEY (id),
             KEY idx_leads_created_at (created_at),
             KEY idx_leads_ip_created (ip, created_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
     );
+
+    // Миграция для уже существующей таблицы
+    $columns = [
+        'consent_pd' => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'consent_pd_at' => 'VARCHAR(40) NULL',
+        'consent_version' => 'VARCHAR(32) NULL',
+        'analytics_consent' => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ];
+    foreach ($columns as $name => $definition) {
+        $stmt = $pdo->prepare(
+            'SELECT COUNT(*) FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = \'leads\' AND COLUMN_NAME = ?'
+        );
+        $stmt->execute([$name]);
+        if ((int) $stmt->fetchColumn() === 0) {
+            $pdo->exec('ALTER TABLE leads ADD COLUMN `' . $name . '` ' . $definition);
+        }
+    }
 }

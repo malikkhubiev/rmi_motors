@@ -32,9 +32,41 @@ if (strlen($phone) !== 11 || $phone[0] !== '7') {
     json_response(['ok' => false, 'error' => 'Укажите номер в формате +7XXXXXXXXXX'], 422);
 }
 
+$consentRaw = $body['consent_pd'] ?? false;
+$consentPd = $consentRaw === true
+    || $consentRaw === 1
+    || $consentRaw === '1'
+    || $consentRaw === 'true'
+    || $consentRaw === 'on'
+    || $consentRaw === 'yes';
+if (!$consentPd) {
+    json_response(['ok' => false, 'error' => 'Нужно согласие на обработку персональных данных'], 422);
+}
+
+$consentAt = trim((string) ($body['consent_pd_at'] ?? ''));
+if ($consentAt === '' || strtotime($consentAt) === false) {
+    $consentAt = gmdate('c');
+}
+$consentVersion = mb_substr(trim((string) ($body['consent_version'] ?? '2026-12-07')), 0, 32);
+
+$analyticsConsentRaw = $body['analytics_consent'] ?? false;
+$analyticsConsent = $analyticsConsentRaw === true
+    || $analyticsConsentRaw === 1
+    || $analyticsConsentRaw === '1'
+    || $analyticsConsentRaw === 'true'
+    || $analyticsConsentRaw === 'on'
+    || $analyticsConsentRaw === 'yes';
+
 $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
 $utm = $body['utm'] ?? [];
 if (!is_array($utm)) {
+    $utm = [];
+}
+
+// Без согласия на аналитику не сохраняем метрические идентификаторы
+$ymClientId = $analyticsConsent ? trim((string) ($body['ym_client_id'] ?? '')) : '';
+$yclid = $analyticsConsent ? trim((string) ($body['yclid'] ?? '')) : '';
+if (!$analyticsConsent) {
     $utm = [];
 }
 
@@ -54,8 +86,8 @@ try {
         'paid_at' => null,
         'conversion_sent' => false,
         'conversion_error' => null,
-        'ym_client_id' => trim((string) ($body['ym_client_id'] ?? '')),
-        'yclid' => trim((string) ($body['yclid'] ?? '')),
+        'ym_client_id' => $ymClientId,
+        'yclid' => $yclid,
         'utm' => [
             'utm_source' => (string) ($utm['utm_source'] ?? ''),
             'utm_medium' => (string) ($utm['utm_medium'] ?? ''),
@@ -65,6 +97,10 @@ try {
         ],
         'ip' => $ip,
         'user_agent' => mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 250),
+        'consent_pd' => true,
+        'consent_pd_at' => $consentAt,
+        'consent_version' => $consentVersion,
+        'analytics_consent' => $analyticsConsent,
     ]);
 } catch (Throwable $e) {
     json_response(['ok' => false, 'error' => 'Не удалось сохранить заявку'], 500);
