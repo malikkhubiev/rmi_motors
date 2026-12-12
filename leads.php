@@ -15,6 +15,22 @@ function admin_logged_in(): bool
     return !empty($_SESSION['rmi_admin']);
 }
 
+function days_word(int $n): string
+{
+    $n = abs($n) % 100;
+    $n1 = $n % 10;
+    if ($n > 10 && $n < 20) {
+        return 'дней';
+    }
+    if ($n1 > 1 && $n1 < 5) {
+        return 'дня';
+    }
+    if ($n1 === 1) {
+        return 'день';
+    }
+    return 'дней';
+}
+
 function require_csrf(): void
 {
     $token = (string) ($_POST['csrf'] ?? '');
@@ -237,6 +253,15 @@ function h(string $value): string
             color: var(--muted);
             font-size: 0.85rem;
         }
+        .card-deadline {
+            margin-top: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .card-deadline.ok { color: var(--ok); }
+        .card-deadline.warn { color: #a35b00; }
+        .card-deadline.bad { color: var(--bad); }
+        .card-deadline.muted { color: var(--muted); font-weight: 500; }
         .card-status {
             display: inline-block;
             margin-top: 8px;
@@ -343,6 +368,30 @@ function h(string $value): string
                     $paidAt = (int) ($lead['paid_at'] ?? 0);
                     $sent = !empty($lead['conversion_sent']);
                     $convError = (string) ($lead['conversion_error'] ?? '');
+                    $hasTrackId = trim((string) ($lead['yclid'] ?? '')) !== ''
+                        || trim((string) ($lead['ym_client_id'] ?? '')) !== '';
+                    $windowDays = 21;
+                    $elapsedDays = $created > 0 ? (int) floor((time() - $created) / 86400) : $windowDays;
+                    $daysLeft = $windowDays - $elapsedDays;
+                    if ($sent) {
+                        $deadlineClass = 'muted';
+                        $deadlineText = 'конверсия отправлена';
+                    } elseif (!$hasTrackId) {
+                        $deadlineClass = 'muted';
+                        $deadlineText = 'нет yclid / ClientID — в Директ не привяжется';
+                    } elseif ($daysLeft > 3) {
+                        $deadlineClass = 'ok';
+                        $deadlineText = 'на конверсию осталось ' . $daysLeft . ' ' . days_word($daysLeft);
+                    } elseif ($daysLeft > 0) {
+                        $deadlineClass = 'warn';
+                        $deadlineText = 'на конверсию осталось ' . $daysLeft . ' ' . days_word($daysLeft);
+                    } elseif ($daysLeft === 0) {
+                        $deadlineClass = 'warn';
+                        $deadlineText = 'последний день на конверсию';
+                    } else {
+                        $deadlineClass = 'bad';
+                        $deadlineText = 'срок конверсии истёк (' . $windowDays . ' дн.)';
+                    }
                 ?>
                 <article class="card <?= $status === 'paid' ? 'paid' : '' ?>">
                     <a class="card-main" href="<?= h(tel_href($phone)) ?>">
@@ -354,6 +403,7 @@ function h(string $value): string
                                 · оплата <?= h(date('d.m.Y H:i', $paidAt)) ?>
                             <?php endif; ?>
                         </div>
+                        <div class="card-deadline <?= h($deadlineClass) ?>"><?= h($deadlineText) ?></div>
                         <span class="card-status <?= h($status) ?>">
                             <?= $status === 'paid' ? ($sent ? 'оплачено · цель ушла' : 'оплачено · цель не ушла') : 'новая' ?>
                         </span>
