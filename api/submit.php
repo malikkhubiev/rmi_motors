@@ -13,8 +13,8 @@ if ($body === []) {
     $body = $_POST;
 }
 
-// Honeypot против ботов
-if (trim((string) ($body['company'] ?? '')) !== '') {
+// Honeypot против ботов (имя не из autofill-словаря: company/website ломают живые заявки)
+if (trim((string) ($body['rmi_hp_token'] ?? '')) !== '') {
     json_response(['ok' => true]);
 }
 
@@ -23,10 +23,10 @@ $phoneRaw = trim((string) ($body['phone'] ?? ''));
 $phone = normalize_phone($phoneRaw);
 
 if ($name === '' || mb_strlen($name) < 2) {
-    json_response(['ok' => false, 'error' => 'Укажите имя'], 422);
+    json_response(['ok' => false, 'error' => 'Укажите ФИО'], 422);
 }
-if (mb_strlen($name) > 80) {
-    json_response(['ok' => false, 'error' => 'Слишком длинное имя'], 422);
+if (mb_strlen($name) > 150) {
+    json_response(['ok' => false, 'error' => 'Слишком длинное ФИО'], 422);
 }
 if (strlen($phone) !== 11 || $phone[0] !== '7') {
     json_response(['ok' => false, 'error' => 'Укажите номер в формате +7XXXXXXXXXX'], 422);

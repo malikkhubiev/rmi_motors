@@ -764,11 +764,11 @@
                 Никаких А ЧТО ЗДЕСЬ? | А ПОЧЕМУ ЭТО СКРИПИТ? <br> Всё в одном месте: без очередей к мотористам, детейлерам и мойщикам. <br> Мы убираем вопросы, которые убивают цену при осмотре.
                 <form class="lead-form" data-lead-form novalidate>
                     <div class="lead-form__hp" aria-hidden="true">
-                        <label>Company<input type="text" name="company" tabindex="-1" autocomplete="off"></label>
+                        <label>Leave blank<input type="text" name="rmi_hp_token" tabindex="-1" autocomplete="off" value=""></label>
                     </div>
                     <div class="lead-form__row">
-                        <label for="lead-name-top">Имя</label>
-                        <input id="lead-name-top" type="text" name="name" autocomplete="name" required maxlength="80" placeholder="Как к вам обращаться">
+                        <label for="lead-name-top">ФИО</label>
+                        <input id="lead-name-top" type="text" name="name" autocomplete="name" required maxlength="150" placeholder="Фамилия Имя Отчество">
                     </div>
                     <div class="lead-form__row">
                         <label for="lead-phone-top">Телефон</label>
@@ -956,11 +956,11 @@
                 <div class="cta-phone" style="font-size: clamp(1.6rem, 5vw, 3rem);">+7 928 388-08-85</div>
                 <form class="lead-form lead-form--dark" data-lead-form novalidate>
                     <div class="lead-form__hp" aria-hidden="true">
-                        <label>Company<input type="text" name="company" tabindex="-1" autocomplete="off"></label>
+                        <label>Leave blank<input type="text" name="rmi_hp_token" tabindex="-1" autocomplete="off" value=""></label>
                     </div>
                     <div class="lead-form__row">
-                        <label for="lead-name-bottom">Имя</label>
-                        <input id="lead-name-bottom" type="text" name="name" autocomplete="name" required maxlength="80" placeholder="Как к вам обращаться">
+                        <label for="lead-name-bottom">ФИО</label>
+                        <input id="lead-name-bottom" type="text" name="name" autocomplete="name" required maxlength="150" placeholder="Фамилия Имя Отчество">
                     </div>
                     <div class="lead-form__row">
                         <label for="lead-phone-bottom">Телефон</label>
@@ -1022,7 +1022,7 @@
                     const submit = form.querySelector('.lead-form__submit');
                     const name = (form.querySelector('[name="name"]') || {}).value || '';
                     const phone = (form.querySelector('[name="phone"]') || {}).value || '';
-                    const company = (form.querySelector('[name="company"]') || {}).value || '';
+                    const honeypot = (form.querySelector('[name="rmi_hp_token"]') || {}).value || '';
                     const consentBox = form.querySelector('[name="consent_pd"]');
                     const attribution = (window.rmiAttribution && window.rmiAttribution.getPayload)
                         ? window.rmiAttribution.getPayload()
@@ -1043,7 +1043,7 @@
                             body: JSON.stringify({
                                 name: name.trim(),
                                 phone: phone.trim(),
-                                company: company,
+                                rmi_hp_token: honeypot,
                                 consent_pd: true,
                                 consent_pd_at: new Date().toISOString(),
                                 consent_version: '2026-12-07',

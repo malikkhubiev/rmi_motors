@@ -75,7 +75,7 @@ function ensure_leads_schema(PDO $pdo): void
     $pdo->exec(
         'CREATE TABLE IF NOT EXISTS leads (
             id CHAR(16) NOT NULL,
-            name VARCHAR(80) NOT NULL,
+            name VARCHAR(150) NOT NULL,
             phone VARCHAR(11) NOT NULL,
             created_at INT UNSIGNED NOT NULL,
             status VARCHAR(16) NOT NULL DEFAULT \'new\',
@@ -118,5 +118,15 @@ function ensure_leads_schema(PDO $pdo): void
         if ((int) $stmt->fetchColumn() === 0) {
             $pdo->exec('ALTER TABLE leads ADD COLUMN `' . $name . '` ' . $definition);
         }
+    }
+
+    // ФИО может быть длиннее 80 символов
+    $stmt = $pdo->query(
+        'SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = \'leads\' AND COLUMN_NAME = \'name\''
+    );
+    $nameLen = (int) $stmt->fetchColumn();
+    if ($nameLen > 0 && $nameLen < 150) {
+        $pdo->exec('ALTER TABLE leads MODIFY COLUMN `name` VARCHAR(150) NOT NULL');
     }
 }
