@@ -59,6 +59,7 @@ function db(array $config): PDO
             ]);
 
             ensure_leads_schema($pdo);
+            ensure_visitors_table($pdo);
             return $pdo;
         } catch (Throwable $e) {
             $lastError = $e;
@@ -128,5 +129,91 @@ function ensure_leads_schema(PDO $pdo): void
     $nameLen = (int) $stmt->fetchColumn();
     if ($nameLen > 0 && $nameLen < 150) {
         $pdo->exec('ALTER TABLE leads MODIFY COLUMN `name` VARCHAR(150) NOT NULL');
+    }
+}
+
+function db_has_column(PDO $pdo, string $table, string $column): bool
+{
+    $stmt = $pdo->prepare(
+        'SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t AND COLUMN_NAME = :c'
+    );
+    $stmt->execute([':t' => $table, ':c' => $column]);
+    return (int) $stmt->fetchColumn() > 0;
+}
+
+function visitor_scroll_columns(): array
+{
+    return [
+        'scroll_uslugi_at',
+        'scroll_preimushestva_at',
+        'scroll_zapisatsya_at',
+    ];
+}
+
+/** key PAGE_SECTIONS → колонка visitors */
+function visitor_scroll_key_map(): array
+{
+    return [
+        'uslugi' => 'scroll_uslugi_at',
+        'preimushestva' => 'scroll_preimushestva_at',
+        'zapisatsya' => 'scroll_zapisatsya_at',
+    ];
+}
+
+/** PAGE_LANDING → колонка hit_* */
+function visitor_page_hit_map(): array
+{
+    return [
+        'offer' => 'hit_offer',
+        'privacy' => 'hit_privacy',
+        'consent' => 'hit_consent',
+    ];
+}
+
+function ensure_visitors_table(PDO $pdo): void
+{
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS visitors (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            visitor_key VARCHAR(64) NOT NULL,
+            first_seen DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            last_seen DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            max_dwell_sec INT UNSIGNED NOT NULL DEFAULT 0,
+            hit_offer TINYINT(1) NOT NULL DEFAULT 0,
+            hit_privacy TINYINT(1) NOT NULL DEFAULT 0,
+            hit_consent TINYINT(1) NOT NULL DEFAULT 0,
+            touched_form TINYINT(1) NOT NULL DEFAULT 0,
+            first_landing VARCHAR(64) NOT NULL DEFAULT '',
+            last_landing VARCHAR(64) NOT NULL DEFAULT '',
+            scroll_uslugi_at DATETIME NULL DEFAULT NULL,
+            scroll_preimushestva_at DATETIME NULL DEFAULT NULL,
+            scroll_zapisatsya_at DATETIME NULL DEFAULT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY uq_visitor_key (visitor_key),
+            KEY idx_dwell (max_dwell_sec),
+            KEY idx_form (touched_form),
+            KEY idx_first_seen (first_seen)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+
+    foreach (visitor_page_hit_map() as $page => $col) {
+        if (!db_has_column($pdo, 'visitors', $col)) {
+            $pdo->exec(
+                "ALTER TABLE visitors ADD COLUMN {$col} TINYINT(1) NOT NULL DEFAULT 0"
+            );
+        }
+    }
+
+    foreach (visitor_scroll_columns() as $col) {
+        if (!db_has_column($pdo, 'visitors', $col)) {
+            $pdo->exec("ALTER TABLE visitors ADD COLUMN {$col} DATETIME NULL DEFAULT NULL");
+        }
+    }
+
+    try {
+        $pdo->exec('ALTER TABLE visitors ADD KEY idx_first_seen (first_seen)');
+    } catch (Throwable $e) {
+        // индекс уже есть
     }
 }

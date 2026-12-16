@@ -18,6 +18,16 @@ $config = require $configPath;
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/storage.php';
 require_once __DIR__ . '/metrika.php';
+require_once __DIR__ . '/notify.php';
+
+function app_config(): array
+{
+    global $config;
+    if (!is_array($config)) {
+        throw new RuntimeException('config not loaded');
+    }
+    return $config;
+}
 
 function json_response(array $payload, int $status = 200): void
 {

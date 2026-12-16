@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/lib/bootstrap.php';
+require_once __DIR__ . '/lib/admin.php';
 
 session_start([
     'cookie_httponly' => true,
@@ -68,66 +69,78 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: leads.php');
         exit;
     } elseif (admin_logged_in()) {
-        require_csrf();
-        $id = (string) ($_POST['id'] ?? '');
-
-        try {
-            $pdo = app_db();
-
-            if ($action === 'paid') {
-                $lead = get_lead($pdo, $id);
-                if ($lead === null) {
-                    $flashError = 'Заявка не найдена';
-                } elseif (($lead['status'] ?? '') === 'paid' && !empty($lead['conversion_sent'])) {
-                    $flash = 'Уже отмечено как оплачено';
-                } else {
-                    $lead['status'] = 'paid';
-                    $lead['paid_at'] = time();
-                    $send = metrika_send_offline_conversion($config, $lead);
-                    update_lead($pdo, $id, [
-                        'status' => 'paid',
-                        'paid_at' => $lead['paid_at'],
-                        'conversion_sent' => $send['ok'],
-                        'conversion_error' => $send['ok'] ? null : $send['message'],
-                        'conversion_via' => $send['via'] ?? null,
-                    ]);
-                    if ($send['ok']) {
-                        $flash = 'Оплачено. Цель отправлена в Метрику.';
-                    } else {
-                        $flashError = 'Оплачено, но Метрика: ' . $send['message'];
-                    }
-                }
-            } elseif ($action === 'delete') {
-                delete_lead($pdo, $id);
-                $flash = 'Заявка удалена';
-            } elseif ($action === 'retry_conversion') {
-                $lead = get_lead($pdo, $id);
-                if ($lead === null) {
-                    $flashError = 'Заявка не найдена';
-                } elseif (($lead['status'] ?? '') !== 'paid') {
-                    $flashError = 'Сначала отметьте оплату';
-                } else {
-                    if (empty($lead['paid_at'])) {
-                        $lead['paid_at'] = time();
-                    }
-                    $send = metrika_send_offline_conversion($config, $lead);
-                    update_lead($pdo, $id, [
-                        'paid_at' => $lead['paid_at'],
-                        'conversion_sent' => $send['ok'],
-                        'conversion_error' => $send['ok'] ? null : $send['message'],
-                        'conversion_via' => $send['via'] ?? null,
-                    ]);
-                    if ($send['ok']) {
-                        $flash = 'Конверсия повторно отправлена';
-                    } else {
-                        $flashError = $send['message'];
-                    }
-                }
+        if ($action === 'wipe_db') {
+            $wipeErr = admin_handle_wipe('leads.php');
+            if ($wipeErr !== null) {
+                $flashError = $wipeErr;
             }
-        } catch (Throwable $e) {
-            $flashError = 'Ошибка сохранения';
+        } else {
+            require_csrf();
+            $id = (string) ($_POST['id'] ?? '');
+
+            try {
+                $pdo = app_db();
+
+                if ($action === 'paid') {
+                    $lead = get_lead($pdo, $id);
+                    if ($lead === null) {
+                        $flashError = 'Заявка не найдена';
+                    } elseif (($lead['status'] ?? '') === 'paid' && !empty($lead['conversion_sent'])) {
+                        $flash = 'Уже отмечено как оплачено';
+                    } else {
+                        $lead['status'] = 'paid';
+                        $lead['paid_at'] = time();
+                        $send = metrika_send_offline_conversion($config, $lead);
+                        update_lead($pdo, $id, [
+                            'status' => 'paid',
+                            'paid_at' => $lead['paid_at'],
+                            'conversion_sent' => $send['ok'],
+                            'conversion_error' => $send['ok'] ? null : $send['message'],
+                            'conversion_via' => $send['via'] ?? null,
+                        ]);
+                        if ($send['ok']) {
+                            $flash = 'Оплачено. Цель отправлена в Метрику.';
+                        } else {
+                            $flashError = 'Оплачено, но Метрика: ' . $send['message'];
+                        }
+                    }
+                } elseif ($action === 'delete') {
+                    delete_lead($pdo, $id);
+                    $flash = 'Заявка удалена';
+                } elseif ($action === 'retry_conversion') {
+                    $lead = get_lead($pdo, $id);
+                    if ($lead === null) {
+                        $flashError = 'Заявка не найдена';
+                    } elseif (($lead['status'] ?? '') !== 'paid') {
+                        $flashError = 'Сначала отметьте оплату';
+                    } else {
+                        if (empty($lead['paid_at'])) {
+                            $lead['paid_at'] = time();
+                        }
+                        $send = metrika_send_offline_conversion($config, $lead);
+                        update_lead($pdo, $id, [
+                            'paid_at' => $lead['paid_at'],
+                            'conversion_sent' => $send['ok'],
+                            'conversion_error' => $send['ok'] ? null : $send['message'],
+                            'conversion_via' => $send['via'] ?? null,
+                        ]);
+                        if ($send['ok']) {
+                            $flash = 'Конверсия повторно отправлена';
+                        } else {
+                            $flashError = $send['message'];
+                        }
+                    }
+                }
+            } catch (Throwable $e) {
+                $flashError = 'Ошибка сохранения';
+            }
         }
     }
+}
+
+$flashFromSession = admin_take_flash();
+if ($flashFromSession !== '') {
+    $flash = $flashFromSession;
 }
 
 $leads = [];
@@ -319,6 +332,51 @@ function h(string $value): string
             font-size: 0.9rem;
             cursor: pointer;
         }
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .nav {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 8px 0 0;
+        }
+        .nav a {
+            display: inline-block;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            background: #fff;
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .nav a.is-active {
+            background: #111;
+            color: #fff;
+            border-color: #111;
+        }
+        .btn.wipe {
+            background: transparent;
+            color: var(--bad);
+            border-color: #e0b4ae;
+        }
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(17,17,17,.45);
+            display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+        }
+        .modal-backdrop.is-open { display: flex; }
+        .modal {
+            width: 100%; max-width: 420px; background: #fff; border: 1px solid var(--line); padding: 22px;
+        }
+        .modal h3 { margin: 0 0 10px; font-size: 1.25rem; }
+        .modal p { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 0 0 14px; }
+        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+        .modal-actions .cancel { background: #efe9e0; color: #111; border: 0; padding: 10px 16px; font: inherit; cursor: pointer; }
+        .modal-actions .danger { background: #8a2f2f; color: #fff; border: 0; padding: 10px 16px; font: inherit; cursor: pointer; }
+        .modal-actions .danger:disabled { opacity: .4; cursor: default; }
     </style>
 </head>
 <body>
@@ -339,12 +397,22 @@ function h(string $value): string
     </div>
 <?php else: ?>
     <header>
-        <h1>Заявки</h1>
-        <form method="post">
-            <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
-            <input type="hidden" name="action" value="logout">
-            <button class="btn ghost" type="submit">Выйти</button>
-        </form>
+        <div>
+            <h1>Заявки</h1>
+            <nav class="nav" aria-label="Разделы">
+                <?php foreach (admin_nav_items() as $href => $label): ?>
+                    <a href="<?= h($href) ?>" class="<?= $href === 'leads.php' ? 'is-active' : '' ?>"><?= h($label) ?></a>
+                <?php endforeach; ?>
+            </nav>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="btn wipe" id="wipe-open">Очистить БД</button>
+            <form method="post">
+                <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
+                <input type="hidden" name="action" value="logout">
+                <button class="btn ghost" type="submit">Выйти</button>
+            </form>
+        </div>
     </header>
     <div class="meta"><?= count($leads) ?> шт. · новые сверху · нажмите карточку, чтобы позвонить</div>
 
@@ -437,6 +505,8 @@ function h(string $value): string
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
+    <?php admin_render_wipe_modal($csrf); ?>
+    <?php admin_render_wipe_script(); ?>
 <?php endif; ?>
 </div>
 </body>

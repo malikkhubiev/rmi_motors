@@ -70,6 +70,7 @@ if (!$analyticsConsent) {
     $utm = [];
 }
 
+$lead = null;
 try {
     $pdo = app_db();
 
@@ -77,7 +78,7 @@ try {
         json_response(['ok' => false, 'error' => 'Подождите минуту и попробуйте снова'], 429);
     }
 
-    create_lead($pdo, [
+    $lead = [
         'id' => bin2hex(random_bytes(8)),
         'name' => $name,
         'phone' => $phone,
@@ -101,9 +102,18 @@ try {
         'consent_pd_at' => $consentAt,
         'consent_version' => $consentVersion,
         'analytics_consent' => $analyticsConsent,
-    ]);
+    ];
+    create_lead($pdo, $lead);
 } catch (Throwable $e) {
     json_response(['ok' => false, 'error' => 'Не удалось сохранить заявку'], 500);
+}
+
+if (is_array($lead)) {
+    try {
+        notify_new_lead($lead);
+    } catch (Throwable $e) {
+        // заявка уже сохранена — пуш не должен ломать ответ
+    }
 }
 
 json_response(['ok' => true]);

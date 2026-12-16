@@ -110,6 +110,16 @@
     });
   }
 
+  function clearAnalyticsIds() {
+    try {
+      localStorage.removeItem("rmi_vid");
+      localStorage.removeItem("rmi_dwell_sec");
+    } catch {}
+    try {
+      document.cookie = "rmi_vid=; path=/; max-age=0; SameSite=Lax";
+    } catch {}
+  }
+
   function applyAnalytics(enabled) {
     saveState(enabled);
     hideBanner();
@@ -120,6 +130,7 @@
         document.dispatchEvent(new CustomEvent("rmi:analytics-consent", { detail: { ok: true } }));
       } catch {}
     } else {
+      clearAnalyticsIds();
       try {
         document.dispatchEvent(new CustomEvent("rmi:analytics-consent", { detail: { ok: false } }));
       } catch {}
