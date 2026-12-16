@@ -32,4 +32,7 @@ return [
     'metrika_counter_id' => 114172766,
     'metrika_oauth_token' => '',
     'metrika_goal' => 'payment',
+
+    // true = баннер cookie обязателен до Метрики/трекинга; false = трекинг сразу
+    'require_cookie_consent' => false,
 ];

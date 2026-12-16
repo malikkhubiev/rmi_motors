@@ -16,6 +16,9 @@ RewriteRule ^index\.html$ / [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+legal/(offer|privacy|consent)\.html[\s?] [NC]
 RewriteRule ^legal/(offer|privacy|consent)\.html$ /$1.html [R=301,L]
 
+# consent.js → PHP, чтобы читать require_cookie_consent из config.php
+RewriteRule ^js/consent\.js$ /js/consent.php [L]
+
 # Файлы лежат в legal/ — URL остаются /privacy.html и т.д.
 RewriteRule ^offer\.html$ /legal/offer.html [L]
 RewriteRule ^privacy\.html$ /legal/privacy.html [L]
