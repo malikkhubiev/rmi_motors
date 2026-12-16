@@ -121,46 +121,13 @@ if (admin_logged_in()) {
             padding: 16px;
         }
         .wrap { width: 100%; max-width: 960px; margin: 0 auto; }
-        header {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 18px;
-            flex-wrap: wrap;
-        }
         h1 {
             font-size: 1.35rem;
             letter-spacing: 0.04em;
             text-transform: uppercase;
         }
-        .nav {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin: 8px 0 0;
-        }
-        .nav a {
-            display: inline-block;
-            padding: 8px 12px;
-            border: 1px solid var(--line);
-            background: #fff;
-            color: var(--ink);
-            text-decoration: none;
-            font-size: 0.9rem;
-        }
-        .nav a.is-active {
-            background: #111;
-            color: #fff;
-            border-color: #111;
-        }
-        .header-actions {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
         .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+        <?= admin_shell_styles() ?>
         .flash {
             padding: 12px 14px;
             margin-bottom: 14px;
@@ -203,11 +170,6 @@ if (admin_logged_in()) {
             background: transparent;
             color: #111;
         }
-        .btn.wipe {
-            background: transparent;
-            color: #8b1e1e;
-            border-color: #e0b4ae;
-        }
         .funnel-row-title {
             font-size: 12px;
             color: var(--muted);
@@ -234,20 +196,6 @@ if (admin_logged_in()) {
             letter-spacing: .06em;
             margin-top: 6px;
         }
-        .modal-backdrop {
-            position: fixed; inset: 0; background: rgba(17,17,17,.45);
-            display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
-        }
-        .modal-backdrop.is-open { display: flex; }
-        .modal {
-            width: 100%; max-width: 420px; background: #fff; border: 1px solid var(--line); padding: 22px;
-        }
-        .modal h3 { margin: 0 0 10px; font-size: 1.25rem; }
-        .modal p { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 0 0 14px; }
-        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
-        .modal-actions .cancel { background: #efe9e0; color: #111; border: 0; padding: 10px 16px; font: inherit; cursor: pointer; }
-        .modal-actions .danger { background: #8a2f2f; color: #fff; border: 0; padding: 10px 16px; font: inherit; cursor: pointer; }
-        .modal-actions .danger:disabled { opacity: .4; cursor: default; }
     </style>
 </head>
 <body>
@@ -267,26 +215,7 @@ if (admin_logged_in()) {
         </form>
     </div>
 <?php else: ?>
-    <header>
-        <div>
-            <h1>Трафик</h1>
-            <nav class="nav" aria-label="Разделы">
-                <?php foreach (admin_nav_items() as $href => $label): ?>
-                    <a href="<?= h($href) ?>" class="<?= $href === 'traffic.php' ? 'is-active' : '' ?>"><?= h($label) ?></a>
-                <?php endforeach; ?>
-            </nav>
-        </div>
-        <div class="header-actions">
-            <button type="button" class="btn wipe" id="wipe-open">Очистить БД</button>
-            <form method="post">
-                <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
-                <input type="hidden" name="action" value="logout">
-                <button class="btn ghost" type="submit">Выйти</button>
-            </form>
-        </div>
-    </header>
-
-    <div class="meta">Уникальные визиты и воронка · после согласия на аналитику</div>
+    <?php admin_render_shell_start('traffic.php', 'Уникальные визиты и воронка', $csrf); ?>
 
     <?php if ($flash !== ''): ?>
         <div class="flash ok"><?= h($flash) ?></div>
@@ -348,7 +277,6 @@ if (admin_logged_in()) {
         </div>
     </div>
 
-    <?php admin_render_wipe_modal($csrf); ?>
     <?php admin_render_wipe_script(); ?>
 <?php endif; ?>
 </div>
