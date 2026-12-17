@@ -63,12 +63,20 @@ if ($flashFromSession !== '') {
     $flash = $flashFromSession;
 }
 
+$segment = [
+    'form' => null,
+    'phone' => null,
+    'lead' => null,
+    'device' => '',
+];
 $traffic = [
     'unique' => 0,
     'dwell_10' => 0,
     'dwell_60' => 0,
     'form' => 0,
     'form_pct' => 0,
+    'phone' => 0,
+    'phone_pct' => 0,
     'leads' => 0,
     'leads_pct' => 0,
     'dwell_10_pct' => 0,
@@ -89,10 +97,37 @@ $traffic = [
 
 if (admin_logged_in()) {
     try {
-        $traffic = array_merge($traffic, traffic_stats());
+        require_once __DIR__ . '/lib/visitors.php';
+        $segment = traffic_segment_from_request($_GET);
+        $traffic = array_merge($traffic, traffic_stats($segment));
     } catch (Throwable $e) {
         $flashError = trim($flashError . ' Ошибка статистики трафика.');
     }
+}
+
+function traffic_seg_url(array $segment, string $key, $value): string
+{
+    $q = [];
+    foreach (['form', 'phone', 'lead', 'device'] as $k) {
+        $cur = $segment[$k] ?? null;
+        if ($k === $key) {
+            $cur = $value;
+        }
+        if ($cur === null || $cur === '') {
+            continue;
+        }
+        $q[$k] = (string) $cur;
+    }
+    $qs = http_build_query($q);
+    return 'traffic.php' . ($qs !== '' ? ('?' . $qs) : '');
+}
+
+function traffic_seg_active($cur, $want): bool
+{
+    if ($want === null || $want === '') {
+        return $cur === null || $cur === '';
+    }
+    return (string) $cur === (string) $want;
 }
 
 ?><!DOCTYPE html>
@@ -196,6 +231,42 @@ if (admin_logged_in()) {
             letter-spacing: .06em;
             margin-top: 6px;
         }
+        .seg {
+            background: var(--card);
+            border: 1px solid var(--line);
+            padding: 14px 16px;
+            margin-bottom: 18px;
+        }
+        .seg-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin: 0 0 10px;
+        }
+        .seg-row:last-child { margin-bottom: 0; }
+        .seg-label {
+            min-width: 72px;
+            font-size: 12px;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .seg a {
+            display: inline-block;
+            text-decoration: none;
+            color: #111;
+            border: 1px solid #111;
+            background: #fff;
+            padding: 7px 10px;
+            font-size: 12px;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+        .seg a.is-on {
+            background: #111;
+            color: #fff;
+        }
     </style>
 </head>
 <body>
@@ -224,9 +295,38 @@ if (admin_logged_in()) {
         <div class="flash error"><?= h($flashError) ?></div>
     <?php endif; ?>
 
+    <p class="funnel-row-title">Срезы ЦА</p>
+    <div class="seg">
+        <div class="seg-row">
+            <span class="seg-label">Форма</span>
+            <a class="<?= traffic_seg_active($segment['form'], null) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'form', null)) ?>">Все</a>
+            <a class="<?= traffic_seg_active($segment['form'], 1) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'form', 1)) ?>">Кликнули</a>
+            <a class="<?= traffic_seg_active($segment['form'], 0) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'form', 0)) ?>">Не кликнули</a>
+        </div>
+        <div class="seg-row">
+            <span class="seg-label">Номер</span>
+            <a class="<?= traffic_seg_active($segment['phone'], null) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'phone', null)) ?>">Все</a>
+            <a class="<?= traffic_seg_active($segment['phone'], 1) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'phone', 1)) ?>">Кликнули</a>
+            <a class="<?= traffic_seg_active($segment['phone'], 0) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'phone', 0)) ?>">Не кликнули</a>
+        </div>
+        <div class="seg-row">
+            <span class="seg-label">Заявка</span>
+            <a class="<?= traffic_seg_active($segment['lead'], null) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'lead', null)) ?>">Все</a>
+            <a class="<?= traffic_seg_active($segment['lead'], 1) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'lead', 1)) ?>">Оставили</a>
+            <a class="<?= traffic_seg_active($segment['lead'], 0) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'lead', 0)) ?>">Не оставили</a>
+        </div>
+        <div class="seg-row">
+            <span class="seg-label">Устройство</span>
+            <a class="<?= traffic_seg_active($segment['device'], '') ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'device', '')) ?>">Все</a>
+            <a class="<?= traffic_seg_active($segment['device'], 'phone') ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'device', 'phone')) ?>">Телефон</a>
+            <a class="<?= traffic_seg_active($segment['device'], 'tablet') ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'device', 'tablet')) ?>">Планшет</a>
+            <a class="<?= traffic_seg_active($segment['device'], 'pc') ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'device', 'pc')) ?>">ПК</a>
+        </div>
+    </div>
+
     <p class="funnel-row-title">Внимание</p>
     <div class="funnel">
-        <div class="card"><div class="n"><?= (int) $traffic['unique'] ?></div><div class="l">Зашли на сайт</div></div>
+        <div class="card"><div class="n"><?= (int) $traffic['unique'] ?></div><div class="l">В срезе</div></div>
         <div class="card">
             <div class="n"><?= (int) $traffic['dwell_10'] ?></div>
             <div class="l">&gt; 10 сек · <?= h((string) $traffic['dwell_10_pct']) ?>%</div>
@@ -254,6 +354,10 @@ if (admin_logged_in()) {
         <div class="card">
             <div class="n"><?= (int) $traffic['form'] ?></div>
             <div class="l">Кликнули форму · <?= h((string) $traffic['form_pct']) ?>%</div>
+        </div>
+        <div class="card">
+            <div class="n"><?= (int) $traffic['phone'] ?></div>
+            <div class="l">Кликнули номер · <?= h((string) $traffic['phone_pct']) ?>%</div>
         </div>
         <div class="card">
             <div class="n"><?= (int) $traffic['leads'] ?></div>

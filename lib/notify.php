@@ -18,10 +18,19 @@ function notify_new_lead(array $lead): bool
         $phone = format_phone_display($phone);
     }
 
+    $ctxLine = '';
+    if (function_exists('client_context_label')) {
+        $ctxLine = client_context_label($lead);
+    } else {
+        require_once __DIR__ . '/client_context.php';
+        $ctxLine = client_context_label($lead);
+    }
+
     [$dateStr, $timeStr] = notify_now_parts();
     $text = "Новая заявка — {$product}\n"
         . ($name !== '' ? "Имя: {$name}\n" : '')
         . ($phone !== '' ? "Тел: {$phone}\n" : '')
+        . ($ctxLine !== '' ? "Устройство: {$ctxLine}\n" : '')
         . "Дата: {$dateStr}\n"
         . "Время: {$timeStr}";
 
@@ -52,6 +61,37 @@ function notify_traffic_signal(string $kind): bool
         . "Время: {$timeStr}";
 
     return notify_max_push($text, $adminUrl, 'Открыть трафик');
+}
+
+/**
+ * Пуш в MAX: клик по телефону на сайте (звонок).
+ *
+ * @param array<string,mixed> $ctx
+ */
+function notify_phone_click(string $place = '', array $ctx = []): bool
+{
+    $cfg = app_config();
+    $product = (string) (($cfg['product']['title'] ?? '') ?: 'RMI Motors');
+    $siteUrl = rtrim((string) ($cfg['site_url'] ?? 'https://rmi.malik-khubiev.ru'), '/');
+
+    $placeLabels = [
+        'top' => 'верхняя форма',
+        'bottom' => 'нижняя форма',
+    ];
+    $placeKey = preg_replace('/[^a-z_]/', '', strtolower($place)) ?: '';
+    $placeText = $placeLabels[$placeKey] ?? ($placeKey !== '' ? $placeKey : '');
+
+    require_once __DIR__ . '/client_context.php';
+    $ctxLine = client_context_label($ctx);
+
+    [$dateStr, $timeStr] = notify_now_parts();
+    $text = "Кликнул по телефону — {$product}\n"
+        . ($placeText !== '' ? "Где: {$placeText}\n" : '')
+        . ($ctxLine !== '' ? "Устройство: {$ctxLine}\n" : '')
+        . "Дата: {$dateStr}\n"
+        . "Время: {$timeStr}";
+
+    return notify_max_push($text, $siteUrl . '/', 'Открыть сайт');
 }
 
 /**

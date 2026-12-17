@@ -56,17 +56,23 @@ function create_lead(PDO $pdo, array $lead): void
             conversion_sent, conversion_error, conversion_via,
             ym_client_id, yclid,
             utm_source, utm_medium, utm_campaign, utm_content, utm_term,
-            ip, user_agent,
+            ip, user_agent, visitor_key,
+            device_type, os_name, browser_name, timezone, country,
             consent_pd, consent_pd_at, consent_version, analytics_consent
         ) VALUES (
             :id, :name, :phone, :created_at, :status, :paid_at,
             :conversion_sent, :conversion_error, :conversion_via,
             :ym_client_id, :yclid,
             :utm_source, :utm_medium, :utm_campaign, :utm_content, :utm_term,
-            :ip, :user_agent,
+            :ip, :user_agent, :visitor_key,
+            :device_type, :os_name, :browser_name, :timezone, :country,
             :consent_pd, :consent_pd_at, :consent_version, :analytics_consent
         )'
     );
+    $visitorKey = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) ($lead['visitor_key'] ?? '')) ?: '';
+    if (strlen($visitorKey) > 64) {
+        $visitorKey = substr($visitorKey, 0, 64);
+    }
     $stmt->execute([
         ':id' => $lead['id'],
         ':name' => $lead['name'],
@@ -86,6 +92,12 @@ function create_lead(PDO $pdo, array $lead): void
         ':utm_term' => (string) ($utm['utm_term'] ?? ''),
         ':ip' => $lead['ip'] ?? '',
         ':user_agent' => $lead['user_agent'] ?? '',
+        ':visitor_key' => $visitorKey,
+        ':device_type' => (string) ($lead['device_type'] ?? ''),
+        ':os_name' => (string) ($lead['os_name'] ?? ''),
+        ':browser_name' => (string) ($lead['browser_name'] ?? ''),
+        ':timezone' => (string) ($lead['timezone'] ?? ''),
+        ':country' => (string) ($lead['country'] ?? ''),
         ':consent_pd' => !empty($lead['consent_pd']) ? 1 : 0,
         ':consent_pd_at' => $lead['consent_pd_at'] ?? null,
         ':consent_version' => $lead['consent_version'] ?? null,

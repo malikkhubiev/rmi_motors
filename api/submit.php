@@ -57,7 +57,15 @@ $analyticsConsent = $analyticsConsentRaw === true
     || $analyticsConsentRaw === 'on'
     || $analyticsConsentRaw === 'yes';
 
-$ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+require_once dirname(__DIR__) . '/lib/client_context.php';
+require_once dirname(__DIR__) . '/lib/visitors.php';
+
+$clientPayload = $body['client'] ?? null;
+if (!is_array($clientPayload)) {
+    $clientPayload = [];
+}
+$ctx = client_context_collect($clientPayload);
+$ip = (string) ($ctx['ip'] !== '' ? $ctx['ip'] : ($_SERVER['REMOTE_ADDR'] ?? ''));
 $utm = $body['utm'] ?? [];
 if (!is_array($utm)) {
     $utm = [];
@@ -68,6 +76,11 @@ $ymClientId = $analyticsConsent ? trim((string) ($body['ym_client_id'] ?? '')) :
 $yclid = $analyticsConsent ? trim((string) ($body['yclid'] ?? '')) : '';
 if (!$analyticsConsent) {
     $utm = [];
+}
+
+$visitorKey = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) ($body['visitor_key'] ?? '')) ?: '';
+if (strlen($visitorKey) > 64) {
+    $visitorKey = substr($visitorKey, 0, 64);
 }
 
 $lead = null;
@@ -97,13 +110,29 @@ try {
             'utm_term' => (string) ($utm['utm_term'] ?? ''),
         ],
         'ip' => $ip,
-        'user_agent' => mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 250),
+        'user_agent' => $ctx['user_agent'],
+        'visitor_key' => $visitorKey,
+        'device_type' => $ctx['device_type'],
+        'os_name' => $ctx['os_name'],
+        'browser_name' => $ctx['browser_name'],
+        'timezone' => $ctx['timezone'],
+        'country' => $ctx['country'],
         'consent_pd' => true,
         'consent_pd_at' => $consentAt,
         'consent_version' => $consentVersion,
         'analytics_consent' => $analyticsConsent,
     ];
     create_lead($pdo, $lead);
+
+    if ($visitorKey !== '') {
+        visitors_track([
+            'visitor_key' => $visitorKey,
+            'left_lead' => true,
+            'touched_form' => true,
+            'device_type' => $ctx['device_type'],
+            'country' => $ctx['country'],
+        ]);
+    }
 } catch (Throwable $e) {
     json_response(['ok' => false, 'error' => 'Не удалось сохранить заявку'], 500);
 }

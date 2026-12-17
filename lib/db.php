@@ -93,13 +93,20 @@ function ensure_leads_schema(PDO $pdo): void
             utm_term VARCHAR(255) NULL,
             ip VARCHAR(45) NULL,
             user_agent VARCHAR(255) NULL,
+            visitor_key VARCHAR(64) NULL DEFAULT '',
+            device_type VARCHAR(16) NULL DEFAULT '',
+            os_name VARCHAR(32) NULL DEFAULT '',
+            browser_name VARCHAR(48) NULL DEFAULT '',
+            timezone VARCHAR(64) NULL DEFAULT '',
+            country VARCHAR(8) NULL DEFAULT '',
             consent_pd TINYINT(1) NOT NULL DEFAULT 0,
             consent_pd_at VARCHAR(40) NULL,
             consent_version VARCHAR(32) NULL,
             analytics_consent TINYINT(1) NOT NULL DEFAULT 0,
             PRIMARY KEY (id),
             KEY idx_leads_created_at (created_at),
-            KEY idx_leads_ip_created (ip, created_at)
+            KEY idx_leads_ip_created (ip, created_at),
+            KEY idx_leads_visitor (visitor_key)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
     );
 
@@ -109,6 +116,12 @@ function ensure_leads_schema(PDO $pdo): void
         'consent_pd_at' => 'VARCHAR(40) NULL',
         'consent_version' => 'VARCHAR(32) NULL',
         'analytics_consent' => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'visitor_key' => "VARCHAR(64) NOT NULL DEFAULT ''",
+        'device_type' => "VARCHAR(16) NOT NULL DEFAULT ''",
+        'os_name' => "VARCHAR(32) NOT NULL DEFAULT ''",
+        'browser_name' => "VARCHAR(48) NOT NULL DEFAULT ''",
+        'timezone' => "VARCHAR(64) NOT NULL DEFAULT ''",
+        'country' => "VARCHAR(8) NOT NULL DEFAULT ''",
     ];
     foreach ($columns as $name => $definition) {
         $stmt = $pdo->prepare(
@@ -184,6 +197,10 @@ function ensure_visitors_table(PDO $pdo): void
             hit_privacy TINYINT(1) NOT NULL DEFAULT 0,
             hit_consent TINYINT(1) NOT NULL DEFAULT 0,
             touched_form TINYINT(1) NOT NULL DEFAULT 0,
+            clicked_phone TINYINT(1) NOT NULL DEFAULT 0,
+            left_lead TINYINT(1) NOT NULL DEFAULT 0,
+            device_type VARCHAR(16) NOT NULL DEFAULT '',
+            country VARCHAR(8) NOT NULL DEFAULT '',
             first_landing VARCHAR(64) NOT NULL DEFAULT '',
             last_landing VARCHAR(64) NOT NULL DEFAULT '',
             scroll_uslugi_at DATETIME NULL DEFAULT NULL,
@@ -193,6 +210,9 @@ function ensure_visitors_table(PDO $pdo): void
             UNIQUE KEY uq_visitor_key (visitor_key),
             KEY idx_dwell (max_dwell_sec),
             KEY idx_form (touched_form),
+            KEY idx_phone (clicked_phone),
+            KEY idx_lead (left_lead),
+            KEY idx_device (device_type),
             KEY idx_first_seen (first_seen)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
@@ -208,6 +228,18 @@ function ensure_visitors_table(PDO $pdo): void
     foreach (visitor_scroll_columns() as $col) {
         if (!db_has_column($pdo, 'visitors', $col)) {
             $pdo->exec("ALTER TABLE visitors ADD COLUMN {$col} DATETIME NULL DEFAULT NULL");
+        }
+    }
+
+    $visitorExtra = [
+        'clicked_phone' => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'left_lead' => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'device_type' => "VARCHAR(16) NOT NULL DEFAULT ''",
+        'country' => "VARCHAR(8) NOT NULL DEFAULT ''",
+    ];
+    foreach ($visitorExtra as $col => $definition) {
+        if (!db_has_column($pdo, 'visitors', $col)) {
+            $pdo->exec("ALTER TABLE visitors ADD COLUMN {$col} {$definition}");
         }
     }
 

@@ -358,6 +358,7 @@ function h(string $value): string
     <?php if ($leads === []): ?>
         <div class="empty">Заявок пока нет</div>
     <?php else: ?>
+        <?php require_once __DIR__ . '/lib/client_context.php'; ?>
         <div class="list">
             <?php foreach ($leads as $lead): ?>
                 <?php
@@ -370,6 +371,7 @@ function h(string $value): string
                     $convError = (string) ($lead['conversion_error'] ?? '');
                     $hasTrackId = trim((string) ($lead['yclid'] ?? '')) !== ''
                         || trim((string) ($lead['ym_client_id'] ?? '')) !== '';
+                    $deviceLine = client_context_label($lead);
                     $windowDays = 21;
                     $elapsedDays = $created > 0 ? (int) floor((time() - $created) / 86400) : $windowDays;
                     $daysLeft = $windowDays - $elapsedDays;
@@ -403,6 +405,9 @@ function h(string $value): string
                                 · оплата <?= h(date('d.m.Y H:i', $paidAt)) ?>
                             <?php endif; ?>
                         </div>
+                        <?php if ($deviceLine !== ''): ?>
+                            <div class="card-date"><?= h($deviceLine) ?></div>
+                        <?php endif; ?>
                         <div class="card-deadline <?= h($deadlineClass) ?>"><?= h($deadlineText) ?></div>
                         <span class="card-status <?= h($status) ?>">
                             <?= $status === 'paid' ? ($sent ? 'оплачено · цель ушла' : 'оплачено · цель не ушла') : 'новая' ?>

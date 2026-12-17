@@ -9,6 +9,10 @@ declare(strict_types=1);
  *   visitor_key:string,
  *   dwell_sec?:int,
  *   touched_form?:bool,
+ *   clicked_phone?:bool,
+ *   left_lead?:bool,
+ *   device_type?:string,
+ *   country?:string,
  *   landing?:string,
  *   sections?:string|string[]
  * } $data
@@ -21,9 +25,23 @@ function visitors_track(array $data): ?array
         return null;
     }
 
+    require_once __DIR__ . '/client_context.php';
+
     $dwell = max(0, (int) ($data['dwell_sec'] ?? 0));
     $touchedForm = !empty($data['touched_form']) ? 1 : 0;
+    $clickedPhone = !empty($data['clicked_phone']) ? 1 : 0;
+    $leftLead = !empty($data['left_lead']) ? 1 : 0;
     $landing = mb_substr(trim((string) ($data['landing'] ?? '')), 0, 64);
+
+    $deviceType = client_context_normalize_device((string) ($data['device_type'] ?? ''));
+    if ($deviceType === '') {
+        $deviceType = client_context_parse_ua((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''))['device_type'];
+    }
+    $country = trim((string) ($data['country'] ?? ''));
+    if ($country === '') {
+        $country = client_context_country();
+    }
+    $country = mb_substr($country, 0, 8);
 
     $pageHits = visitor_page_hit_map();
     $hits = [];
@@ -51,7 +69,10 @@ function visitors_track(array $data): ?array
 
     $hitCols = array_values($pageHits);
     $selectCols = array_merge(
-        ['id', 'max_dwell_sec', 'touched_form', 'first_landing', 'last_landing'],
+        [
+            'id', 'max_dwell_sec', 'touched_form', 'clicked_phone', 'left_lead',
+            'device_type', 'country', 'first_landing', 'last_landing',
+        ],
         $hitCols,
         visitor_scroll_columns()
     );
@@ -66,16 +87,24 @@ function visitors_track(array $data): ?array
     if (!$row) {
         $cols = [
             'visitor_key', 'first_seen', 'last_seen', 'max_dwell_sec',
-            'touched_form', 'first_landing', 'last_landing',
+            'touched_form', 'clicked_phone', 'left_lead',
+            'device_type', 'country',
+            'first_landing', 'last_landing',
         ];
         $vals = [
             ':k', 'NOW()', 'NOW()', ':dwell',
-            ':form', ':first_landing', ':last_landing',
+            ':form', ':phone', ':lead',
+            ':device', ':country',
+            ':first_landing', ':last_landing',
         ];
         $params = [
             ':k' => $key,
             ':dwell' => $dwell,
             ':form' => $touchedForm,
+            ':phone' => $clickedPhone,
+            ':lead' => $leftLead,
+            ':device' => $deviceType,
+            ':country' => $country,
             ':first_landing' => $landing,
             ':last_landing' => $landing,
         ];
@@ -106,17 +135,31 @@ function visitors_track(array $data): ?array
     $prevForm = (int) $row['touched_form'];
     $newDwell = max($prevDwell, $dwell);
     $newForm = max($prevForm, $touchedForm);
+    $newPhone = max((int) ($row['clicked_phone'] ?? 0), $clickedPhone);
+    $newLead = max((int) ($row['left_lead'] ?? 0), $leftLead);
+    $prevDevice = trim((string) ($row['device_type'] ?? ''));
+    $newDevice = $prevDevice !== '' ? $prevDevice : $deviceType;
+    $prevCountry = trim((string) ($row['country'] ?? ''));
+    $newCountry = $prevCountry !== '' ? $prevCountry : $country;
 
     $set = [
         'last_seen = NOW()',
         'max_dwell_sec = :dwell',
         'touched_form = :form',
+        'clicked_phone = :phone',
+        'left_lead = :lead',
+        'device_type = :device',
+        'country = :country',
         'last_landing = :last_landing',
         'first_landing = :first_landing',
     ];
     $params = [
         ':dwell' => $newDwell,
         ':form' => $newForm,
+        ':phone' => $newPhone,
+        ':lead' => $newLead,
+        ':device' => $newDevice,
+        ':country' => $newCountry,
         ':last_landing' => $landing !== '' ? $landing : (string) $row['last_landing'],
         ':first_landing' => ((string) $row['first_landing'] === '' && $landing !== '')
             ? $landing
@@ -168,19 +211,84 @@ function visitors_notify_first_signals(array $s): void
     }
 }
 
-function traffic_stats(): array
+/**
+ * Срезы воронки из query: form/phone/lead = ''|0|1, device = ''|phone|tablet|pc
+ *
+ * @return array{form:?int,phone:?int,lead:?int,device:string}
+ */
+function traffic_segment_from_request(array $src): array
 {
+    require_once __DIR__ . '/client_context.php';
+    $tri = static function ($v): ?int {
+        if ($v === null || $v === '') {
+            return null;
+        }
+        if ($v === '1' || $v === 1 || $v === true || $v === 'yes') {
+            return 1;
+        }
+        if ($v === '0' || $v === 0 || $v === false || $v === 'no') {
+            return 0;
+        }
+        return null;
+    };
+
+    return [
+        'form' => $tri($src['form'] ?? null),
+        'phone' => $tri($src['phone'] ?? null),
+        'lead' => $tri($src['lead'] ?? null),
+        'device' => client_context_normalize_device((string) ($src['device'] ?? '')),
+    ];
+}
+
+/**
+ * @param array{form:?int,phone:?int,lead:?int,device?:string} $filters
+ */
+function traffic_stats(array $filters = []): array
+{
+    require_once __DIR__ . '/client_context.php';
+
     $pdo = app_db();
-    $unique = (int) $pdo->query('SELECT COUNT(*) FROM visitors')->fetchColumn();
-    $d10 = (int) $pdo->query('SELECT COUNT(*) FROM visitors WHERE max_dwell_sec >= 10')->fetchColumn();
-    $d60 = (int) $pdo->query('SELECT COUNT(*) FROM visitors WHERE max_dwell_sec >= 60')->fetchColumn();
-    $form = (int) $pdo->query('SELECT COUNT(*) FROM visitors WHERE touched_form = 1')->fetchColumn();
-    $leads = 0;
-    try {
-        $leads = (int) $pdo->query('SELECT COUNT(*) FROM leads')->fetchColumn();
-    } catch (Throwable $e) {
-        $leads = 0;
+    $where = [];
+    $params = [];
+
+    if (array_key_exists('form', $filters) && $filters['form'] !== null) {
+        $where[] = 'touched_form = :form';
+        $params[':form'] = (int) $filters['form'];
     }
+    if (array_key_exists('phone', $filters) && $filters['phone'] !== null) {
+        $where[] = 'clicked_phone = :phone';
+        $params[':phone'] = (int) $filters['phone'];
+    }
+    if (array_key_exists('lead', $filters) && $filters['lead'] !== null) {
+        $where[] = 'left_lead = :lead';
+        $params[':lead'] = (int) $filters['lead'];
+    }
+    $device = client_context_normalize_device((string) ($filters['device'] ?? ''));
+    if ($device !== '') {
+        $where[] = 'device_type = :device';
+        $params[':device'] = $device;
+    }
+
+    $sqlWhere = $where ? (' WHERE ' . implode(' AND ', $where)) : '';
+    $count = static function (string $extra = '') use ($pdo, $sqlWhere, $params): int {
+        $sql = 'SELECT COUNT(*) FROM visitors' . $sqlWhere;
+        if ($extra !== '') {
+            $sql .= ($sqlWhere === '' ? ' WHERE ' : ' AND ') . $extra;
+        }
+        if ($params === []) {
+            return (int) $pdo->query($sql)->fetchColumn();
+        }
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        return (int) $stmt->fetchColumn();
+    };
+
+    $unique = $count();
+    $d10 = $count('max_dwell_sec >= 10');
+    $d60 = $count('max_dwell_sec >= 60');
+    $form = $count('touched_form = 1');
+    $phone = $count('clicked_phone = 1');
+    $leads = $count('left_lead = 1');
 
     $pct = static function (int $part, int $whole): float {
         if ($whole <= 0) {
@@ -195,15 +303,23 @@ function traffic_stats(): array
         'dwell_60' => $d60,
         'form' => $form,
         'form_pct' => $pct($form, $unique),
+        'phone' => $phone,
+        'phone_pct' => $pct($phone, $unique),
         'leads' => $leads,
         'leads_pct' => $pct($leads, $unique),
         'dwell_10_pct' => $pct($d10, $unique),
         'dwell_60_pct' => $pct($d60, $unique),
+        'filters' => [
+            'form' => $filters['form'] ?? null,
+            'phone' => $filters['phone'] ?? null,
+            'lead' => $filters['lead'] ?? null,
+            'device' => $device,
+        ],
     ];
 
     foreach (visitor_page_hit_map() as $page => $col) {
         try {
-            $n = (int) $pdo->query("SELECT COUNT(*) FROM visitors WHERE {$col} = 1")->fetchColumn();
+            $n = $count("{$col} = 1");
         } catch (Throwable $e) {
             $n = 0;
         }
@@ -214,7 +330,7 @@ function traffic_stats(): array
     foreach (visitor_scroll_columns() as $col) {
         $short = preg_replace('/^scroll_/', '', preg_replace('/_at$/', '', $col)) ?: $col;
         try {
-            $n = (int) $pdo->query("SELECT COUNT(*) FROM visitors WHERE {$col} IS NOT NULL")->fetchColumn();
+            $n = $count("{$col} IS NOT NULL");
         } catch (Throwable $e) {
             $n = 0;
         }
