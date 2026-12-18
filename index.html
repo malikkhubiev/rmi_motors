@@ -794,6 +794,80 @@
                 padding: 16px 18px;
             }
         }
+
+        /* Custom soft alerts (not window.alert) */
+        .rmi-alert {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(0, 0, 0, 0.42);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+        .rmi-alert.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .rmi-alert__card {
+            width: min(440px, 100%);
+            background: #fff;
+            color: #111;
+            border: 1.5px solid #000;
+            padding: 22px 22px 18px;
+            transform: translateY(18px);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+        }
+        .rmi-alert.is-open .rmi-alert__card {
+            transform: translateY(0);
+        }
+        .rmi-alert__text {
+            margin: 0;
+            font-size: 1.02rem;
+            line-height: 1.55;
+            letter-spacing: 0.01em;
+            white-space: pre-line;
+        }
+        .rmi-alert__phone {
+            display: inline-block;
+            margin-top: 14px;
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: #000;
+            text-decoration: none;
+            border-bottom: 2px solid #000;
+            line-height: 1.2;
+        }
+        .rmi-alert__phone:hover { opacity: 0.7; }
+        .rmi-alert__actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 18px;
+        }
+        .rmi-alert__close {
+            border: 1.5px solid #000;
+            background: #000;
+            color: #fff;
+            font: inherit;
+            font-size: 0.85rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            font-weight: 600;
+            padding: 12px 18px;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.2s ease;
+        }
+        .rmi-alert__close:hover { background: #222; }
+        .rmi-alert__close:active { transform: scale(0.98); }
+        @media (min-width: 720px) {
+            .rmi-alert { align-items: center; }
+        }
     </style>
 </head>
 <body>
@@ -840,6 +914,10 @@
                         <label class="lead-check">
                             <input type="checkbox" name="consent_pd" value="1" required>
                             <span>Даю <a href="./consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a>, принимаю <a href="./privacy.html" target="_blank" rel="noopener">политику</a> и <a href="./offer.html" target="_blank" rel="noopener">оферту</a></span>
+                        </label>
+                        <label class="lead-check">
+                            <input type="checkbox" name="consent_marketing" value="1">
+                            <span>Согласен получать сообщения об услугах и акциях. <a href="./consent-mailing.html" target="_blank" rel="noopener">Условия</a> — добровольно, можно отозвать</span>
                         </label>
                         <button class="lead-form__submit" type="submit">Оставить заявку</button>
                         <div class="lead-form__msg" aria-live="polite"></div>
@@ -1038,6 +1116,10 @@
                             <input type="checkbox" name="consent_pd" value="1" required>
                             <span>Даю <a href="./consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a>, принимаю <a href="./privacy.html" target="_blank" rel="noopener">политику</a> и <a href="./offer.html" target="_blank" rel="noopener">оферту</a></span>
                         </label>
+                        <label class="lead-check">
+                            <input type="checkbox" name="consent_marketing" value="1">
+                            <span>Согласен получать сообщения об услугах и акциях. <a href="./consent-mailing.html" target="_blank" rel="noopener">Условия</a> — добровольно, можно отозвать</span>
+                        </label>
                         <button class="lead-form__submit" type="submit">Оставить заявку</button>
                         <div class="lead-form__msg" aria-live="polite"></div>
                     </form>
@@ -1051,8 +1133,18 @@
             <!-- Футер -->
             <div class="footer-note">
                 RMI Motors · ИП Хубиев М. М. · <span id="workStatus">ежедневно 10:00–21:00, пт — выходной</span>
-                <br><span style="font-size:0.8rem;"><a href="./offer.html">Оферта</a> · <a href="./privacy.html">Персональные данные</a> · <a href="./consent.html">Согласие</a></span>
+                <br><span style="font-size:0.8rem;"><a href="./offer.html">Оферта</a> · <a href="./privacy.html">Персональные данные</a> · <a href="./consent.html">Согласие</a> · <a href="./consent-mailing.html">Рассылки</a></span>
                 <br><span style="font-size:0.8rem;">© 2026 · +7 928 388-08-85 · Черкесск, территория ГСК Восток-5, 672</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="rmi-alert" id="rmiAlert" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="rmiAlertText">
+        <div class="rmi-alert__card">
+            <p class="rmi-alert__text" id="rmiAlertText"></p>
+            <a class="rmi-alert__phone" id="rmiAlertPhone" href="tel:+79283880885">8 928 388-08-85</a>
+            <div class="rmi-alert__actions">
+                <button type="button" class="rmi-alert__close" id="rmiAlertClose">Понятно</button>
             </div>
         </div>
     </div>
@@ -1078,6 +1170,132 @@
                 }
             }
 
+            const MASTER_PHONE_DISPLAY = '8 928 388-08-85';
+            const MASTER_PHONE_TEL = 'tel:+79283880885';
+            const ALERT_FORM_IDLE =
+                'Если не хочешь оставлять заявку — можешь просто позвонить и рассказать, что тебя интересует. Ответим на вопросы и договоримся по дате без заполнения формы.\n\nТелефон мастера: 89283880885';
+            const ALERT_DWELL_60 =
+                'Чтобы не тратить время на чтение, можешь просто позвонить мастеру. За пару минут обсудим, что тебя интересует, ответим на вопросы и договоримся о дате.\n\nТелефон мастера: 89283880885';
+
+            const alertRoot = document.getElementById('rmiAlert');
+            const alertText = document.getElementById('rmiAlertText');
+            const alertPhone = document.getElementById('rmiAlertPhone');
+            const alertClose = document.getElementById('rmiAlertClose');
+            let alertOpen = false;
+            const shownKeys = Object.create(null);
+
+            function sessionShown(key) {
+                try { return sessionStorage.getItem(key) === '1'; } catch (e) { return !!shownKeys[key]; }
+            }
+            function markShown(key) {
+                shownKeys[key] = true;
+                try { sessionStorage.setItem(key, '1'); } catch (e) {}
+            }
+            function closeRmiAlert() {
+                if (!alertRoot || !alertOpen) return;
+                alertOpen = false;
+                alertRoot.classList.remove('is-open');
+                alertRoot.setAttribute('aria-hidden', 'true');
+                window.setTimeout(function () {
+                    if (!alertOpen) alertRoot.hidden = true;
+                }, 280);
+            }
+            function showRmiAlert(key, message) {
+                if (!alertRoot || !alertText || sessionShown(key) || alertOpen) return;
+                markShown(key);
+                alertText.textContent = message;
+                if (alertPhone) {
+                    alertPhone.href = MASTER_PHONE_TEL;
+                    alertPhone.textContent = MASTER_PHONE_DISPLAY;
+                }
+                alertRoot.hidden = false;
+                alertRoot.setAttribute('aria-hidden', 'false');
+                alertOpen = true;
+                window.requestAnimationFrame(function () {
+                    alertRoot.classList.add('is-open');
+                });
+            }
+            if (alertClose) alertClose.addEventListener('click', closeRmiAlert);
+            if (alertRoot) {
+                alertRoot.addEventListener('click', function (e) {
+                    if (e.target === alertRoot) closeRmiAlert();
+                });
+            }
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') closeRmiAlert();
+            });
+
+            // Form focused/clicked, but no typing within 10s
+            (function formIdleNudge() {
+                const KEY = 'rmi_alert_form_idle';
+                let idleTimer = null;
+                let armed = false;
+                let typingStarted = false;
+
+                function clearIdle() {
+                    if (idleTimer) {
+                        window.clearTimeout(idleTimer);
+                        idleTimer = null;
+                    }
+                }
+                function armIdle() {
+                    if (typingStarted || sessionShown(KEY) || armed) return;
+                    armed = true;
+                    clearIdle();
+                    idleTimer = window.setTimeout(function () {
+                        idleTimer = null;
+                        if (typingStarted || sessionShown(KEY)) return;
+                        showRmiAlert(KEY, ALERT_FORM_IDLE);
+                    }, 10000);
+                }
+                function onTyped() {
+                    typingStarted = true;
+                    clearIdle();
+                }
+
+                document.querySelectorAll('[data-lead-form]').forEach(function (form) {
+                    form.addEventListener('pointerdown', armIdle, { passive: true });
+                    form.addEventListener('focusin', armIdle);
+                    form.querySelectorAll('input[name="name"], input[name="phone"]').forEach(function (input) {
+                        input.addEventListener('input', onTyped);
+                        input.addEventListener('change', function () {
+                            if ((input.value || '').trim()) onTyped();
+                        });
+                    });
+                });
+            })();
+
+            // Spent 60+ seconds on the page
+            (function dwellNudge() {
+                const KEY = 'rmi_alert_dwell_60';
+                if (sessionShown(KEY)) return;
+                let visibleMs = 0;
+                let sliceStart = document.hidden ? null : Date.now();
+                let fired = false;
+
+                function totalVisible() {
+                    const live = sliceStart == null ? 0 : (Date.now() - sliceStart);
+                    return visibleMs + live;
+                }
+                function maybeFire() {
+                    if (fired || sessionShown(KEY) || alertOpen) return;
+                    if (totalVisible() < 60000) return;
+                    fired = true;
+                    showRmiAlert(KEY, ALERT_DWELL_60);
+                }
+                document.addEventListener('visibilitychange', function () {
+                    if (document.hidden) {
+                        if (sliceStart != null) {
+                            visibleMs += Date.now() - sliceStart;
+                            sliceStart = null;
+                        }
+                    } else {
+                        sliceStart = Date.now();
+                    }
+                });
+                window.setInterval(maybeFire, 1000);
+            })();
+
             function setMsg(form, text, type) {
                 const msg = form.querySelector('.lead-form__msg');
                 if (!msg) return;
@@ -1093,6 +1311,7 @@
                     const phone = (form.querySelector('[name="phone"]') || {}).value || '';
                     const honeypot = (form.querySelector('[name="rmi_hp_token"]') || {}).value || '';
                     const consentBox = form.querySelector('[name="consent_pd"]');
+                    const marketingBox = form.querySelector('[name="consent_marketing"]');
                     const attribution = (window.rmiAttribution && window.rmiAttribution.getPayload)
                         ? window.rmiAttribution.getPayload()
                         : { utm: {}, yclid: '', ym_client_id: '' };
@@ -1120,6 +1339,7 @@
                                 consent_pd: true,
                                 consent_pd_at: new Date().toISOString(),
                                 consent_version: '2026-12-07',
+                                consent_marketing: !!(marketingBox && marketingBox.checked),
                                 analytics_consent: analyticsOk,
                                 visitor_key: visitorKey,
                                 client: { timezone: timezone },

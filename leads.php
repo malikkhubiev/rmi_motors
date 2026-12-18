@@ -408,6 +408,9 @@ function h(string $value): string
                         <?php if ($deviceLine !== ''): ?>
                             <div class="card-date"><?= h($deviceLine) ?></div>
                         <?php endif; ?>
+                        <?php if (!empty($lead['consent_marketing'])): ?>
+                            <div class="card-date">рассылка ✓</div>
+                        <?php endif; ?>
                         <div class="card-deadline <?= h($deadlineClass) ?>"><?= h($deadlineText) ?></div>
                         <span class="card-status <?= h($status) ?>">
                             <?= $status === 'paid' ? ($sent ? 'оплачено · цель ушла' : 'оплачено · цель не ушла') : 'новая' ?>

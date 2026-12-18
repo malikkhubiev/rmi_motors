@@ -57,6 +57,14 @@ $analyticsConsent = $analyticsConsentRaw === true
     || $analyticsConsentRaw === 'on'
     || $analyticsConsentRaw === 'yes';
 
+$marketingRaw = $body['consent_marketing'] ?? false;
+$consentMarketing = $marketingRaw === true
+    || $marketingRaw === 1
+    || $marketingRaw === '1'
+    || $marketingRaw === 'true'
+    || $marketingRaw === 'on'
+    || $marketingRaw === 'yes';
+
 require_once dirname(__DIR__) . '/lib/client_context.php';
 require_once dirname(__DIR__) . '/lib/visitors.php';
 
@@ -121,6 +129,7 @@ try {
         'consent_pd_at' => $consentAt,
         'consent_version' => $consentVersion,
         'analytics_consent' => $analyticsConsent,
+        'consent_marketing' => $consentMarketing,
     ];
     create_lead($pdo, $lead);
 

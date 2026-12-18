@@ -29,6 +29,7 @@ function lead_from_row(array $row): array
         'consent_pd_at' => (string) ($row['consent_pd_at'] ?? ''),
         'consent_version' => (string) ($row['consent_version'] ?? ''),
         'analytics_consent' => !empty($row['analytics_consent']),
+        'consent_marketing' => !empty($row['consent_marketing']),
     ];
 }
 
@@ -58,7 +59,7 @@ function create_lead(PDO $pdo, array $lead): void
             utm_source, utm_medium, utm_campaign, utm_content, utm_term,
             ip, user_agent, visitor_key,
             device_type, os_name, browser_name, timezone, country,
-            consent_pd, consent_pd_at, consent_version, analytics_consent
+            consent_pd, consent_pd_at, consent_version, analytics_consent, consent_marketing
         ) VALUES (
             :id, :name, :phone, :created_at, :status, :paid_at,
             :conversion_sent, :conversion_error, :conversion_via,
@@ -66,7 +67,7 @@ function create_lead(PDO $pdo, array $lead): void
             :utm_source, :utm_medium, :utm_campaign, :utm_content, :utm_term,
             :ip, :user_agent, :visitor_key,
             :device_type, :os_name, :browser_name, :timezone, :country,
-            :consent_pd, :consent_pd_at, :consent_version, :analytics_consent
+            :consent_pd, :consent_pd_at, :consent_version, :analytics_consent, :consent_marketing
         )'
     );
     $visitorKey = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) ($lead['visitor_key'] ?? '')) ?: '';
@@ -102,6 +103,7 @@ function create_lead(PDO $pdo, array $lead): void
         ':consent_pd_at' => $lead['consent_pd_at'] ?? null,
         ':consent_version' => $lead['consent_version'] ?? null,
         ':analytics_consent' => !empty($lead['analytics_consent']) ? 1 : 0,
+        ':consent_marketing' => !empty($lead['consent_marketing']) ? 1 : 0,
     ]);
 }
 
