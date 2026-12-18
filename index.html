@@ -915,10 +915,6 @@
                             <input type="checkbox" name="consent_pd" value="1" required>
                             <span>Даю <a href="./consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a>, принимаю <a href="./privacy.html" target="_blank" rel="noopener">политику</a> и <a href="./offer.html" target="_blank" rel="noopener">оферту</a></span>
                         </label>
-                        <label class="lead-check">
-                            <input type="checkbox" name="consent_marketing" value="1">
-                            <span>Согласен получать сообщения об услугах и акциях. <a href="./consent-mailing.html" target="_blank" rel="noopener">Условия</a> — добровольно, можно отозвать</span>
-                        </label>
                         <button class="lead-form__submit" type="submit">Оставить заявку</button>
                         <div class="lead-form__msg" aria-live="polite"></div>
                     </form>
@@ -1116,10 +1112,6 @@
                             <input type="checkbox" name="consent_pd" value="1" required>
                             <span>Даю <a href="./consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a>, принимаю <a href="./privacy.html" target="_blank" rel="noopener">политику</a> и <a href="./offer.html" target="_blank" rel="noopener">оферту</a></span>
                         </label>
-                        <label class="lead-check">
-                            <input type="checkbox" name="consent_marketing" value="1">
-                            <span>Согласен получать сообщения об услугах и акциях. <a href="./consent-mailing.html" target="_blank" rel="noopener">Условия</a> — добровольно, можно отозвать</span>
-                        </label>
                         <button class="lead-form__submit" type="submit">Оставить заявку</button>
                         <div class="lead-form__msg" aria-live="polite"></div>
                     </form>
@@ -1133,7 +1125,7 @@
             <!-- Футер -->
             <div class="footer-note">
                 RMI Motors · ИП Хубиев М. М. · <span id="workStatus">ежедневно 10:00–21:00, пт — выходной</span>
-                <br><span style="font-size:0.8rem;"><a href="./offer.html">Оферта</a> · <a href="./privacy.html">Персональные данные</a> · <a href="./consent.html">Согласие</a> · <a href="./consent-mailing.html">Рассылки</a></span>
+                <br><span style="font-size:0.8rem;"><a href="./offer.html">Оферта</a> · <a href="./privacy.html">Персональные данные</a> · <a href="./consent.html">Согласие</a></span>
                 <br><span style="font-size:0.8rem;">© 2026 · +7 928 388-08-85 · Черкесск, территория ГСК Восток-5, 672</span>
             </div>
         </div>
@@ -1311,7 +1303,6 @@
                     const phone = (form.querySelector('[name="phone"]') || {}).value || '';
                     const honeypot = (form.querySelector('[name="rmi_hp_token"]') || {}).value || '';
                     const consentBox = form.querySelector('[name="consent_pd"]');
-                    const marketingBox = form.querySelector('[name="consent_marketing"]');
                     const attribution = (window.rmiAttribution && window.rmiAttribution.getPayload)
                         ? window.rmiAttribution.getPayload()
                         : { utm: {}, yclid: '', ym_client_id: '' };
@@ -1339,7 +1330,6 @@
                                 consent_pd: true,
                                 consent_pd_at: new Date().toISOString(),
                                 consent_version: '2026-12-07',
-                                consent_marketing: !!(marketingBox && marketingBox.checked),
                                 analytics_consent: analyticsOk,
                                 visitor_key: visitorKey,
                                 client: { timezone: timezone },
