@@ -145,6 +145,7 @@ if ($flashFromSession !== '') {
 
 $leads = [];
 if (admin_logged_in()) {
+    admin_maybe_export();
     try {
         $leads = list_leads(app_db());
     } catch (Throwable $e) {

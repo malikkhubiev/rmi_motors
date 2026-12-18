@@ -89,8 +89,17 @@ function admin_shell_styles(): string
 }
 .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 .modal-actions .cancel { background: #efe9e0; color: #111; border: 0; padding: 10px 16px; font: inherit; cursor: pointer; }
+.modal-actions .act { background: #111; color: #fff; border: 0; padding: 10px 16px; font: inherit; cursor: pointer; }
 .modal-actions .danger { background: #8a2f2f; color: #fff; border: 0; padding: 10px 16px; font: inherit; cursor: pointer; }
 .modal-actions .danger:disabled { opacity: .4; cursor: default; }
+.export-fields { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.export-fields label {
+  display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px;
+  font-size: 13px; color: #666;
+}
+.export-fields input[type=date] {
+  padding: 10px 12px; border: 1px solid #111; font: inherit; color: #111;
+}
 @media (max-width: 900px) {
   .top { grid-template-columns: 1fr; }
   .top-brand, .top-actions, .nav { justify-self: stretch; }
@@ -100,14 +109,133 @@ function admin_shell_styles(): string
 CSS;
 }
 
+function admin_export_bounds(): array
+{
+    try {
+        return visitors_export_date_bounds();
+    } catch (Throwable $e) {
+        $today = date('Y-m-d');
+        return ['min' => $today, 'max' => $today];
+    }
+}
+
+/** Если в query export=csv — отдаёт файл и завершает запрос. */
+function admin_maybe_export(): void
+{
+    if (!isset($_GET['export']) || (string) $_GET['export'] !== 'csv') {
+        return;
+    }
+    admin_export_csv();
+}
+
+function admin_export_csv(): void
+{
+    $bounds = admin_export_bounds();
+    $from = (string) ($_GET['from'] ?? $bounds['min']);
+    $to = (string) ($_GET['to'] ?? $bounds['max']);
+    if ($from < $bounds['min']) {
+        $from = $bounds['min'];
+    }
+    if ($to > $bounds['max']) {
+        $to = $bounds['max'];
+    }
+    if ($from > $to) {
+        $tmp = $from;
+        $from = $to;
+        $to = $tmp;
+    }
+
+    $rows = visitors_export_rows($from, $to);
+    $filename = 'rmi_funnel_' . $from . '_' . $to . '.csv';
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="' . $filename . '"');
+    header('Cache-Control: no-store');
+
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, [
+        'visitor_key',
+        'first_seen',
+        'last_seen',
+        'dwell_sec',
+        'first_landing',
+        'last_landing',
+        'hit_offer',
+        'hit_privacy',
+        'hit_consent',
+        'scroll_uslugi_at',
+        'scroll_preimushestva_at',
+        'scroll_zapisatsya_at',
+        'touched_form',
+        'clicked_phone',
+        'left_lead',
+        'device_type',
+        'country',
+        'lead_id',
+        'lead_at',
+        'name',
+        'phone',
+        'status',
+        'paid',
+        'paid_at',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'utm_content',
+        'utm_term',
+        'ym_client_id',
+        'yclid',
+    ], ';');
+    foreach ($rows as $r) {
+        $paid = (($r['lead_status'] ?? '') === 'paid') ? 1 : 0;
+        $paidAt = (int) ($r['paid_at'] ?? 0);
+        fputcsv($out, [
+            $r['visitor_key'] ?? '',
+            $r['first_seen'] ?? '',
+            $r['last_seen'] ?? '',
+            (int) ($r['max_dwell_sec'] ?? 0),
+            $r['first_landing'] ?? '',
+            $r['last_landing'] ?? '',
+            (int) ($r['hit_offer'] ?? 0),
+            (int) ($r['hit_privacy'] ?? 0),
+            (int) ($r['hit_consent'] ?? 0),
+            $r['scroll_uslugi_at'] ?? '',
+            $r['scroll_preimushestva_at'] ?? '',
+            $r['scroll_zapisatsya_at'] ?? '',
+            (int) ($r['touched_form'] ?? 0),
+            (int) ($r['clicked_phone'] ?? 0),
+            (int) ($r['left_lead'] ?? 0),
+            $r['device_type'] ?? '',
+            $r['country'] ?? '',
+            $r['lead_id'] ?? '',
+            $r['lead_at'] ?? '',
+            $r['lead_name'] ?? '',
+            $r['lead_phone'] ?? '',
+            $r['lead_status'] ?? '',
+            $paid,
+            $paidAt > 0 ? date('Y-m-d H:i:s', $paidAt) : '',
+            $r['utm_source'] ?? '',
+            $r['utm_medium'] ?? '',
+            $r['utm_campaign'] ?? '',
+            $r['utm_content'] ?? '',
+            $r['utm_term'] ?? '',
+            $r['ym_client_id'] ?? '',
+            $r['yclid'] ?? '',
+        ], ';');
+    }
+    fclose($out);
+    exit;
+}
+
 /**
- * Верхняя панель: RMI | Заявки / Трафик | Очистить БД + Выйти
+ * Верхняя панель: RMI | Заявки / Трафик | CSV + Очистить БД + Выйти
  */
 function admin_render_shell_start(string $activePage, string $subtitle, string $csrf): void
 {
     $h = static function (string $v): string {
         return htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     };
+    $exportBounds = admin_export_bounds();
     ?>
   <div class="top">
     <div class="top-brand">
@@ -120,6 +248,7 @@ function admin_render_shell_start(string $activePage, string $subtitle, string $
       <?php endforeach; ?>
     </nav>
     <div class="top-actions">
+      <button type="button" class="btn-shell" id="export-open">Скачать CSV</button>
       <button type="button" class="btn-shell wipe" id="wipe-open">Очистить БД</button>
       <form method="post">
         <input type="hidden" name="csrf" value="<?= $h($csrf) ?>">
@@ -129,7 +258,44 @@ function admin_render_shell_start(string $activePage, string $subtitle, string $
     </div>
   </div>
     <?php
+    admin_render_export_modal($activePage, $exportBounds);
     admin_render_wipe_modal($csrf);
+}
+
+function admin_render_export_modal(string $activePage, array $exportBounds): void
+{
+    $h = static function (string $v): string {
+        return htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    };
+    ?>
+  <div class="modal-backdrop" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-title">
+    <div class="modal">
+      <h3 id="export-title">Скачать CSV</h3>
+      <p>Одна строка на человека: скроллы, страницы, заявка, оплата, UTM. Диапазон — по дате первого визита.</p>
+      <form method="get" action="<?= $h($activePage) ?>" id="export-form">
+        <input type="hidden" name="export" value="csv">
+        <div class="export-fields">
+          <label>С
+            <input type="date" name="from" required
+              min="<?= $h($exportBounds['min']) ?>"
+              max="<?= $h($exportBounds['max']) ?>"
+              value="<?= $h($exportBounds['min']) ?>">
+          </label>
+          <label>По
+            <input type="date" name="to" required
+              min="<?= $h($exportBounds['min']) ?>"
+              max="<?= $h($exportBounds['max']) ?>"
+              value="<?= $h($exportBounds['max']) ?>">
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="cancel" id="export-cancel">Отмена</button>
+          <button type="submit" class="act">Скачать</button>
+        </div>
+      </form>
+    </div>
+  </div>
+    <?php
 }
 
 function admin_handle_wipe(string $selfPage): ?string
@@ -212,6 +378,20 @@ function admin_render_wipe_script(): void
 {
     ?>
 <script>
+(function exportModal(){
+  const openBtn = document.getElementById("export-open");
+  const modal = document.getElementById("export-modal");
+  const cancel = document.getElementById("export-cancel");
+  if (!openBtn || !modal) return;
+  function open(){ modal.classList.add("is-open"); }
+  function close(){ modal.classList.remove("is-open"); }
+  openBtn.addEventListener("click", open);
+  if (cancel) cancel.addEventListener("click", close);
+  modal.addEventListener("click", e => { if (e.target === modal) close(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && modal.classList.contains("is-open")) close();
+  });
+})();
 (function wipeModal(){
   const openBtn = document.getElementById("wipe-open");
   const modal = document.getElementById("wipe-modal");

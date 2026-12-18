@@ -96,6 +96,7 @@ $traffic = [
 ];
 
 if (admin_logged_in()) {
+    admin_maybe_export();
     try {
         require_once __DIR__ . '/lib/visitors.php';
         $segment = traffic_segment_from_request($_GET);

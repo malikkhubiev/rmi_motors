@@ -340,3 +340,85 @@ function traffic_stats(array $filters = []): array
 
     return $out;
 }
+
+/** Самая ранняя дата среди визитов и заявок (Y-m-d), либо сегодня. */
+function visitors_export_date_bounds(): array
+{
+    $today = date('Y-m-d');
+    $min = $today;
+    $pdo = app_db();
+    try {
+        $v = $pdo->query('SELECT MIN(DATE(first_seen)) FROM visitors')->fetchColumn();
+        if ($v) {
+            $min = min($min, (string) $v);
+        }
+    } catch (Throwable $e) {
+    }
+    try {
+        $l = $pdo->query('SELECT MIN(DATE(FROM_UNIXTIME(created_at))) FROM leads')->fetchColumn();
+        if ($l) {
+            $min = min($min, (string) $l);
+        }
+    } catch (Throwable $e) {
+    }
+    return ['min' => $min, 'max' => $today];
+}
+
+/**
+ * Одна строка на visitor за период first_seen ∈ [from, to].
+ *
+ * @return list<array<string,mixed>>
+ */
+function visitors_export_rows(string $from, string $to): array
+{
+    $from = preg_replace('/[^0-9-]/', '', $from) ?: '';
+    $to = preg_replace('/[^0-9-]/', '', $to) ?: '';
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $from) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) {
+        return [];
+    }
+
+    $sql = "SELECT
+            v.visitor_key,
+            v.first_seen,
+            v.last_seen,
+            v.max_dwell_sec,
+            v.first_landing,
+            v.last_landing,
+            v.hit_offer,
+            v.hit_privacy,
+            v.hit_consent,
+            v.touched_form,
+            v.clicked_phone,
+            v.left_lead,
+            v.device_type,
+            v.country,
+            v.scroll_uslugi_at,
+            v.scroll_preimushestva_at,
+            v.scroll_zapisatsya_at,
+            l.id AS lead_id,
+            FROM_UNIXTIME(l.created_at) AS lead_at,
+            l.name AS lead_name,
+            l.phone AS lead_phone,
+            l.status AS lead_status,
+            l.paid_at,
+            l.utm_source,
+            l.utm_medium,
+            l.utm_campaign,
+            l.utm_content,
+            l.utm_term,
+            l.ym_client_id,
+            l.yclid
+         FROM visitors v
+         LEFT JOIN leads l ON l.id = (
+            SELECT l2.id FROM leads l2
+            WHERE l2.visitor_key = v.visitor_key AND l2.visitor_key <> ''
+            ORDER BY l2.created_at DESC, l2.id DESC
+            LIMIT 1
+         )
+         WHERE DATE(v.first_seen) >= :from AND DATE(v.first_seen) <= :to
+         ORDER BY v.first_seen ASC";
+
+    $stmt = app_db()->prepare($sql);
+    $stmt->execute([':from' => $from, ':to' => $to]);
+    return $stmt->fetchAll();
+}
