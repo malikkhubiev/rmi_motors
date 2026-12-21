@@ -136,8 +136,15 @@ try {
             'device_type' => $ctx['device_type'],
             'country' => $ctx['country'],
         ]);
+        visitors_record_form_event($visitorKey, 'form_submit_success');
     }
 } catch (Throwable $e) {
+    if ($visitorKey !== '') {
+        try {
+            visitors_record_form_event($visitorKey, 'form_submit_error');
+        } catch (Throwable $ignored) {
+        }
+    }
     json_response(['ok' => false, 'error' => 'Не удалось сохранить заявку'], 500);
 }
 

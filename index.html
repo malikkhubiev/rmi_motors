@@ -148,7 +148,7 @@
         ];
     </script>
     <script src="./js/consent.php?v=20260317cfg" defer></script>
-    <script src="./js/traffic.js?v=20260316funnel" defer></script>
+    <script src="./js/traffic.js?v=20261221form" defer></script>
     <style>
         @font-face {
             font-family: 'TikTokSans';
@@ -156,7 +156,6 @@
             font-weight: 300 700;
             font-display: swap;
             font-style: normal;
-            font-display: swap;
         }
         @font-face {
             font-family: 'Widock';
@@ -164,185 +163,281 @@
             font-weight: 300 700;
             font-display: swap;
             font-style: normal;
-            font-display: swap;
         }
+
+        :root {
+            --bg: #050505;
+            --paper: #101010;
+            --ink: #f4f4f4;
+            --muted: #a7a7a7;
+            --line: rgba(255, 255, 255, 0.1);
+            --dark: #ffffff;
+            --accent: #ffffff;
+            --ok: #9fdfb4;
+            --err: #ffb4b4;
+            --radius: 28px;
+            --radius-sm: 18px;
+            --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+            --header-h: 72px;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: TikTokSans;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background: #ffffff;
-            color: #000000;
+            font-family: TikTokSans, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background:
+                radial-gradient(900px 420px at 80% -10%, rgba(255, 255, 255, 0.08), transparent 55%),
+                radial-gradient(700px 380px at 0% 20%, rgba(255, 255, 255, 0.04), transparent 50%),
+                var(--bg);
+            color: var(--ink);
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
+            line-height: 1.45;
+            color-scheme: dark;
         }
 
-        .container {
-            width: 100%;
-            max-width: 1300px;
-            position: relative;
-            border: 1px solid #000000;
-            background: #ffffff;
+        img {
+            max-width: 100%;
+            display: block;
         }
 
-        .corner {
-            position: absolute;
-            width: 30px;
-            height: 30px;
-            border-style: solid;
-            border-color: #000000;
+        a {
+            color: inherit;
         }
 
-        .corner-tl { top: 30px; left: 30px; border-width: 3px 0 0 3px; }
-        .corner-tr { top: 30px; right: 30px; border-width: 3px 3px 0 0; }
-        .corner-bl { bottom: 30px; left: 30px; border-width: 0 0 3px 3px; }
-        .corner-br { bottom: 30px; right: 30px; border-width: 0 3px 3px 0; }
-
-        .content {
-            padding: 60px 40px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            height: var(--header-h);
+            backdrop-filter: blur(18px);
+            background: rgba(5, 5, 5, 0.78);
+            border-bottom: 1px solid var(--line);
         }
 
-        /* Типографика */
-        h1 {
-            font-family: Widock;
-            font-size: 3.2rem;
-            font-weight: 600;
-            line-height: 1.15;
-            letter-spacing: -1.2px;
-            max-width: 1100px;
+        .site-header__inner,
+        .page {
+            width: min(1120px, calc(100% - 32px));
             margin: 0 auto;
         }
 
-        .subhead {
+        .site-header__inner {
+            height: 100%;
             display: flex;
-            justify-content: start;
             align-items: center;
-            flex-direction: column;
-            gap: 30px;
-            font-size: 1.5rem;
-            font-weight: 400;
-            line-height: 1.4;
-            color: #333;
-            max-width: 900px;
-            margin: 0 auto 0 auto;
-            padding-bottom: 40px;
+            justify-content: space-between;
+            gap: 16px;
         }
 
-        /* Блок "Почему мы" – 4 преимущества в стиле сайта */
-        .benefits-grid {
+        .brand {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .brand__city {
+            font-size: 0.72rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .brand__name {
+            font-family: Widock, TikTokSans, sans-serif;
+            font-size: 1.05rem;
+            letter-spacing: 0.08em;
+            font-weight: 600;
+        }
+
+        .header-phone {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 0 18px;
+            border-radius: 999px;
+            background: #fff;
+            color: #050505;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.98rem;
+            white-space: nowrap;
+        }
+
+        .header-phone:hover,
+        .header-phone:focus-visible {
+            background: #ececec;
+        }
+
+        .page {
+            padding: 28px 0 120px;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+            grid-template-areas:
+                "copy photo"
+                "sub photo"
+                "call photo";
+            gap: 18px 36px;
+            align-items: start;
+            padding: 36px 0 8px;
+        }
+
+        .hero h1 { grid-area: copy; }
+        .hero .subhead { grid-area: sub; }
+        .hero .hero-call { grid-area: call; }
+        .hero .hero-photo { grid-area: photo; align-self: center; }
+
+        h1 {
+            font-family: Widock, TikTokSans, sans-serif;
+            font-size: clamp(1.85rem, 3.7vw, 3.05rem);
+            font-weight: 600;
+            line-height: 1.08;
+            letter-spacing: -0.04em;
+        }
+
+        .subhead {
+            max-width: 42rem;
+            font-size: clamp(1.05rem, 2.2vw, 1.28rem);
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .hero-call {
             display: flex;
             flex-wrap: wrap;
+            align-items: center;
+            gap: 14px 18px;
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 16px 18px;
+            box-shadow: var(--shadow);
+            width: fit-content;
+            max-width: 100%;
+        }
+
+        .lead-call__label {
+            font-size: 0.78rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .lead-call__phone {
+            display: inline-flex;
+            align-items: center;
             justify-content: center;
-            gap: 40px 70px;
-            margin: 30px 0 50px 0;
+            min-height: 52px;
+            padding: 0 22px;
+            border-radius: 999px;
+            background: #fff;
+            color: #050505;
+            text-decoration: none;
+            font-size: clamp(1.15rem, 3vw, 1.45rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .lead-call__phone:hover,
+        .lead-call__phone:focus-visible {
+            background: #ececec;
+        }
+
+        .hero-photo {
+            overflow: hidden;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            background: #000;
+            border: 1px solid var(--line);
             width: 100%;
+        }
+
+        .hero-photo img {
+            width: 100%;
+            height: auto;
+        }
+
+        .section-banner {
+            margin: 56px 0 24px;
+            scroll-margin-top: calc(var(--header-h) + 16px);
+        }
+
+        .section-banner__title {
+            font-family: Widock, TikTokSans, sans-serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+
+        .services-panel,
+        .benefits-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .services-panel {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .benefits-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .service-category,
+        .benefit-card {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            padding: 22px 20px 20px;
+            box-shadow: none;
             text-align: left;
         }
 
-        .benefit-card {
-            flex: 1 1 380px;
-            max-width: 480px;
-            border-left: 4px solid #000;
-            padding-left: 25px;
-        }
-
-        .benefit-icon,
-        .service-icon {
+        .service-icon,
+        .benefit-icon {
             display: flex;
             align-items: center;
-            justify-content: flex-start;
-            width: 68px;
-            height: 68px;
-            margin-bottom: 22px;
-            color: #000;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            margin-bottom: 16px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
         }
 
         .benefit-icon svg,
         .service-icon svg {
-            width: 68px;
-            height: 68px;
+            width: 32px;
+            height: 32px;
             display: block;
-            overflow: visible;
         }
 
-        .benefit-icon svg *,
-        .service-icon svg * {
+        .service-icon svg *,
+        .benefit-icon svg * {
             vector-effect: non-scaling-stroke;
         }
 
+        .service-category h3,
         .benefit-title {
-            font-size: 1.8rem;
-            font-weight: 600;
-            letter-spacing: -0.5px;
+            font-size: 1.28rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
             margin-bottom: 12px;
             line-height: 1.2;
-        }
-
-        .benefit-desc {
-            font-size: 1rem;
-            color: #333;
-            line-height: 1.5;
-        }
-
-        .accent-block {
-            background: #f5f5f5;
-            padding: 30px 40px;
-            margin: 30px 0;
-            border-radius: 0;
-            text-align: center;
-            width: 100%;
-            border: 1px solid black;
-        }
-
-        .price-highlight {
-            font-size: 2.8rem;
-            font-weight: 700;
-            color: #000;
-        }
-
-        .price-highlight small {
-            font-size: 1.2rem;
-            font-weight: 400;
-            margin-left: 5px;
-            color: #555;
-        }
-
-        /* Таблица услуг – 4 колонки? делаем блоками */
-        .services-panel {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 30px 20px;
-            width: 100%;
-            margin: 50px 0 40px;
-            text-align: left;
-        }
-
-        .service-category {
-            border-top: 2px solid #000;
-            padding-top: 24px;
-            display: flex;
-            justify-content: start;
-            align-items: center;
-            flex-direction: column;
-        }
-
-        .service-category h3 {
-            text-align: center;
-            font-size: 1.8rem;
-            font-weight: 600;
-            margin-bottom: 18px;
-            letter-spacing: -0.5px;
         }
 
         .service-list {
@@ -350,370 +445,114 @@
         }
 
         .service-list li {
-            font-size: 1rem;
-            margin-bottom: 12px;
-            line-height: 1.4;
-            color: #222;
+            font-size: 0.98rem;
+            color: #d0d0d0;
+            line-height: 1.5;
             position: relative;
-            padding-left: 18px;
+            padding-left: 16px;
+        }
+
+        .service-list li + li {
+            margin-top: 10px;
         }
 
         .service-list li::before {
-            content: "—";
+            content: "";
             position: absolute;
             left: 0;
-            color: #000;
-            font-weight: 600;
+            top: 0.55em;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #fff;
         }
 
-        /* Телефонный блок – черный блок с призывом */
+        .benefit-desc {
+            font-size: 1rem;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
         .cta-black {
-            background: #000;
+            margin-top: 56px;
+            background: #0c0c0c;
             color: #fff;
-            padding: 45px 30px;
-            margin: 40px 0 20px;
-            width: 100%;
-            text-align: center;
+            border: 1px solid var(--line);
+            border-radius: 32px;
+            padding: 36px 28px 32px;
+            scroll-margin-top: calc(var(--header-h) + 16px);
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(220px, 0.85fr);
+            gap: 28px 36px;
+            align-items: start;
         }
 
-        .cta-phone {
-            font-size: 5rem;
-            font-weight: 600;
-            letter-spacing: -2px;
-            color: #fff;
-            text-decoration: none;
-            display: inline-block;
-            margin: 8px 0 18px;
-            border-bottom: 3px solid #fff;
-            padding-bottom: 8px;
-        }
-
-        .cta-phone:hover {
-            color: #ccc;
-            border-color: #ccc;
+        .cta-side {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 22px 20px;
         }
 
         .company-name-large {
-            font-size: 3rem;
-            font-weight: 500;
-            letter-spacing: -1px;
-            color: #fff;
-            margin-bottom: 5px;
+            font-family: Widock, TikTokSans, sans-serif;
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            letter-spacing: -0.03em;
+            margin-bottom: 18px;
         }
 
-        .cta-label {
-            font-size: 1.3rem;
-            letter-spacing: 5px;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.8);
-        }
-
-        .footer-note {
-            margin-top: 35px;
-            margin-bottom: 35px;
-            font-size: 0.9rem;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            color: #666;
-            width: 100%;
-        }
-
-        .address-block {
-            margin-top: 30px;
-            width: 100%;
-            border: 1px solid #000;
-            padding: 18px 22px;
-            text-align: center;
-            background: #fafafa;
-        }
-
-        .address-title {
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-bottom: 8px;
-            color: #222;
-        }
-
-        .address-value {
-            font-size: 1.2rem;
-            font-weight: 600;
-            line-height: 1.4;
-        }
-
-        .seo-text {
-            margin-top: 30px;
-            width: 100%;
-            text-align: left;
-            color: #1f1f1f;
-            line-height: 1.55;
-            font-size: 1rem;
-        }
-
-        .seo-text p + p {
-            margin-top: 12px;
-        }
-
-        /* Адаптив */
-        @media (max-width: 900px) {
-            h1 { font-size: 2.6rem; }
-            .subhead { font-size: 1.3rem; }
-            .benefit-title { font-size: 1.6rem; }
-            .cta-phone { font-size: 3.5rem; }
-        }
-        @media (max-width: 600px) {
-            .content { padding: 40px 20px; }
-            h1 { font-size: 1.5rem; }
-            .benefit-card { padding-left: 15px; }
-            .cta-phone { font-size: 2rem; }
-            .price-highlight { font-size: 2rem; }
-            .company-name-large { font-size: 2rem; }
-        }
-        /* ========== PREMIUM CTA BUTTON ========== */
-        .premium-cta {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: #000;
-            color: #fff;
-            border: 2px solid #000;
-            padding: 22px 48px;
-            font-size: 1.5rem;
-            font-weight: 600;
-            text-decoration: none;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            font-family: inherit;
-            cursor: pointer;
-            overflow: hidden;
-            isolation: isolate;
-            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        /* Фоновый слой для эффекта перелива */
-        .premium-cta__bg {
-            position: absolute;
-            inset: 0;
-            background: #000;
-            z-index: 0;
-            transition: background 0.6s ease;
-        }
-
-        /* Содержимое кнопки */
-        .premium-cta__content {
-            position: relative;
-            z-index: 2;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            transition: gap 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        /* Иконка телефона */
-        .premium-cta__icon {
-            display: flex;
-            align-items: center;
-            opacity: 0.85;
-            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        /* Текст */
-        .premium-cta__text {
-            font-family: Widock;
-            transition: letter-spacing 0.4s ease, color 0.4s ease;
-        }
-
-        /* Стрелка (скрыта по умолчанию) */
-        .premium-cta__arrow {
-            display: flex;
-            align-items: center;
-            opacity: 1;
-            transform: translateX(-10px);
-            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        /* Блик */
-        .premium-cta__shine {
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 60%;
-            height: 100%;
-            background: linear-gradient(
-                90deg,
-                transparent,
-                rgba(255,255,255,0.08) 20%,
-                rgba(255,255,255,0.12) 50%,
-                rgba(255,255,255,0.08) 80%,
-                transparent
-            );
-            z-index: 3;
-            transform: skewX(-25deg);
-            transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-            pointer-events: none;
-        }
-
-        /* ========== HOVER ========== */
-        .premium-cta:hover {
-            border-color: #333;
-            padding-right: 44px;
-            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .premium-cta:hover .premium-cta__bg {
-            background: #111;
-        }
-
-        .premium-cta:hover .premium-cta__content {
-            gap: 18px;
-        }
-
-        .premium-cta:hover .premium-cta__icon {
-            opacity: 1;
-            transform: scale(1.05);
-        }
-
-        .premium-cta:hover .premium-cta__text {
-            letter-spacing: 5px;
-        }
-
-        .premium-cta:hover .premium-cta__arrow {
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-        .premium-cta:hover .premium-cta__shine {
-            left: 120%;
-        }
-
-        /* ========== ACTIVE ========== */
-        .premium-cta:active {
-            transform: scale(0.98);
-            transition: transform 0.15s ease;
-        }
-
-        /* ========== Пульсация при загрузке (один раз) ========== */
-        @keyframes premium-pulse {
-            0% {
-                box-shadow: 0 0 0 0 rgba(0,0,0,0.3);
-            }
-            70% {
-                box-shadow: 0 0 0 15px rgba(0,0,0,0);
-            }
-            100% {
-                box-shadow: 0 0 0 0 rgba(0,0,0,0);
-            }
-        }
-
-            .premium-cta.pulse-once {
-            animation: premium-pulse 1.5s ease-out 0.8s 1;
-        }
-
-        /* Адаптив */
-        @media (max-width: 600px) {
-            .premium-cta {
-                padding: 17px 32px;
-                font-size: 1.2rem;
-                letter-spacing: 2px;
-            }
-            .premium-cta:hover {
-                padding-right: 30px;
-            }
-            .premium-cta:hover .premium-cta__text {
-                letter-spacing: 3px;
-            }
-        }
-
-        /* ========== Lead form ========== */
         .lead-block {
             width: 100%;
             max-width: 520px;
-            margin: 28px auto 0;
-            text-align: center;
         }
-        .lead-block--dark {
-            max-width: 560px;
-        }
-        .lead-call {
-            margin: 0 0 22px;
-        }
-        .lead-call__label {
-            font-size: 1.05rem;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            font-weight: 600;
-            color: #111;
-            margin-bottom: 10px;
-        }
-        .lead-call__phone {
-            display: inline-block;
-            font-size: clamp(1.55rem, 5vw, 2.2rem);
-            font-weight: 600;
-            letter-spacing: -0.5px;
-            color: #000;
-            text-decoration: none;
-            border-bottom: 2px solid #000;
-            padding-bottom: 4px;
-            line-height: 1.2;
-        }
-        .lead-call__phone:hover {
-            opacity: 0.7;
-        }
+
         .lead-form-label {
-            font-size: 1.05rem;
-            letter-spacing: 0.18em;
+            margin: 22px 0 14px;
+            font-size: 0.82rem;
+            letter-spacing: 0.16em;
             text-transform: uppercase;
-            font-weight: 600;
-            color: #111;
-            margin: 0 0 14px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.78);
         }
-        .lead-block--dark .lead-call__label,
-        .lead-block--dark .lead-form-label {
-            color: rgba(255,255,255,0.85);
-            letter-spacing: 5px;
-            font-size: 1.15rem;
-            font-weight: 500;
-        }
+
         .lead-form {
             width: 100%;
-            margin: 0;
             text-align: left;
         }
-        .lead-form--dark {
-            max-width: none;
-            margin: 0;
-        }
+
         .lead-form__row {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
             margin-bottom: 12px;
         }
+
         .lead-form label {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             letter-spacing: 0.08em;
             text-transform: uppercase;
             font-weight: 600;
+            color: #fff;
         }
+
         .lead-form input[type="text"],
         .lead-form input[type="tel"] {
             width: 100%;
-            border: 1.5px solid #000;
-            background: #fff;
-            color: #000;
-            padding: 14px 14px;
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            background: #161616;
+            color: #fff;
+            padding: 15px 16px;
             font-size: 1.05rem;
             font-family: inherit;
             outline: none;
+            border-radius: 14px;
         }
-        .lead-form--dark label { color: #fff; }
-        .lead-form--dark input[type="text"],
-        .lead-form--dark input[type="tel"] {
+
+        .lead-form input[type="text"]:focus,
+        .lead-form input[type="tel"]:focus {
             border-color: #fff;
-            background: #111;
-            color: #fff;
         }
+
         .lead-form__hp {
             position: absolute;
             left: -9999px;
@@ -722,80 +561,142 @@
             width: 0;
             overflow: hidden;
         }
+
         .lead-form__submit {
             width: 100%;
-            margin-top: 6px;
-            border: 2px solid #000;
-            background: #000;
-            color: #fff;
-            padding: 18px 24px;
-            font-size: 1.15rem;
-            font-weight: 600;
-            letter-spacing: 0.18em;
+            margin-top: 8px;
+            border: 0;
+            background: #fff;
+            color: #000;
+            padding: 16px 20px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
             text-transform: uppercase;
             font-family: Widock, TikTokSans, sans-serif;
             cursor: pointer;
+            border-radius: 999px;
             transition: transform 0.15s ease, background 0.2s ease;
         }
-        .lead-form__submit:hover { background: #111; }
+
+        .lead-form__submit:hover { background: #f2f2f2; }
         .lead-form__submit:active { transform: scale(0.98); }
         .lead-form__submit:disabled {
             opacity: 0.6;
             cursor: wait;
         }
-        .lead-form--dark .lead-form__submit {
-            border-color: #fff;
-            background: #fff;
-            color: #000;
-        }
-        .lead-form--dark .lead-form__submit:hover { background: #f2f2f2; }
+
         .lead-form__msg {
             margin-top: 12px;
             font-size: 0.95rem;
             line-height: 1.4;
             min-height: 1.2em;
         }
-        .lead-form__msg.ok { color: #1f6b3a; }
-        .lead-form__msg.err { color: #8b1e1e; }
-        .lead-form--dark .lead-form__msg.ok { color: #9fdfb4; }
-        .lead-form--dark .lead-form__msg.err { color: #ffb4b4; }
+
+        .lead-form__msg.ok { color: #9fdfb4; }
+        .lead-form__msg.err { color: #ffb4b4; }
+
         .lead-check {
             display: flex;
             align-items: flex-start;
             gap: 10px;
             margin: 8px 0 14px;
-            font-size: 0.82rem;
+            font-size: 0.86rem;
             line-height: 1.45;
             letter-spacing: 0;
             text-transform: none;
             font-weight: 400;
+            color: rgba(255, 255, 255, 0.88);
         }
+
         .lead-check input[type="checkbox"] {
             margin-top: 3px;
             width: 18px;
             height: 18px;
             flex: 0 0 auto;
-            accent-color: #000;
-        }
-        .lead-check a { color: inherit; text-decoration: underline; }
-        .lead-form--dark .lead-check { color: rgba(255,255,255,.88); }
-        .lead-form--dark .lead-check input[type="checkbox"] { accent-color: #fff; }
-        .footer-note a { color: inherit; text-decoration: underline; }
-        .phone-plain {
-            text-decoration: none;
-            color: #000;
-            font-weight: 600;
-            border-bottom: 1.5px solid transparent;
-        }
-        @media (max-width: 600px) {
-            .lead-form__submit {
-                font-size: 1rem;
-                letter-spacing: 0.12em;
-                padding: 16px 18px;
-            }
+            accent-color: #fff;
         }
 
-        /* Custom soft alerts (not window.alert) */
+        .lead-check a { color: inherit; text-decoration: underline; }
+
+        .cta-meta {
+            display: grid;
+            gap: 10px;
+        }
+
+        .cta-kicker {
+            font-size: 0.74rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.62);
+            margin-top: 6px;
+        }
+
+        .address-value {
+            font-size: 1.05rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: rgba(255, 255, 255, 0.92);
+        }
+
+        .hours-list {
+            list-style: none;
+            display: grid;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .hours-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .hours-list li span:last-child {
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .hours-list li.is-today {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .hours-list li.is-closed span:last-child {
+            color: #ffb4b4;
+        }
+
+        .footer-note {
+            margin-top: 28px;
+            font-size: 0.9rem;
+            color: var(--muted);
+            line-height: 1.7;
+            text-align: center;
+        }
+
+        .footer-note a { color: inherit; text-decoration: underline; }
+
+        .cta-black .lead-call__label {
+            color: rgba(255, 255, 255, 0.72);
+            margin-bottom: 10px;
+        }
+
+        .cta-black .lead-call__phone {
+            background: #fff;
+            color: #111;
+        }
+
+        .cta-black .lead-call__phone:hover,
+        .cta-black .lead-call__phone:focus-visible {
+            background: #ececec;
+        }
+
         .rmi-alert {
             position: fixed;
             inset: 0;
@@ -804,7 +705,7 @@
             align-items: flex-end;
             justify-content: center;
             padding: 18px;
-            background: rgba(0, 0, 0, 0.42);
+            background: rgba(0, 0, 0, 0.72);
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.28s ease;
@@ -815,9 +716,10 @@
         }
         .rmi-alert__card {
             width: min(440px, 100%);
-            background: #fff;
-            color: #111;
-            border: 1.5px solid #000;
+            background: #121212;
+            color: #f4f4f4;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 22px;
             padding: 22px 22px 18px;
             transform: translateY(18px);
             transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
@@ -830,7 +732,6 @@
             margin: 0;
             font-size: 1.02rem;
             line-height: 1.55;
-            letter-spacing: 0.01em;
             white-space: pre-line;
         }
         .rmi-alert__phone {
@@ -838,10 +739,8 @@
             margin-top: 14px;
             font-size: 1.35rem;
             font-weight: 700;
-            letter-spacing: 0.02em;
-            color: #000;
+            color: #fff;
             text-decoration: none;
-            border-bottom: 2px solid #000;
             line-height: 1.2;
         }
         .rmi-alert__phone:hover { opacity: 0.7; }
@@ -850,250 +749,268 @@
             justify-content: flex-end;
             margin-top: 18px;
         }
-        .rmi-alert__close {
-            border: 1.5px solid #000;
-            background: #000;
-            color: #fff;
+        .rmi-alert__call {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            background: #fff;
+            color: #050505;
             font: inherit;
-            font-size: 0.85rem;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            font-weight: 600;
-            padding: 12px 18px;
-            cursor: pointer;
-            transition: transform 0.15s ease, background 0.2s ease;
+            font-size: 0.95rem;
+            font-weight: 700;
+            padding: 12px 22px;
+            border-radius: 999px;
+            text-decoration: none;
         }
-        .rmi-alert__close:hover { background: #222; }
-        .rmi-alert__close:active { transform: scale(0.98); }
+        .rmi-alert__call:hover { background: #ececec; }
+
+        @media (max-width: 900px) {
+            .cta-black {
+                grid-template-columns: 1fr;
+            }
+            .hero {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "copy"
+                    "sub"
+                    "call"
+                    "photo";
+            }
+            .services-panel,
+            .benefits-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            :root { --header-h: 64px; }
+            .site-header__inner,
+            .page {
+                width: min(1120px, calc(100% - 24px));
+            }
+            .header-phone {
+                padding: 0 12px;
+                font-size: 0.86rem;
+            }
+            .hero-call {
+                width: 100%;
+            }
+            .lead-call__phone {
+                width: 100%;
+            }
+            .cta-black {
+                padding: 28px 18px 24px;
+                border-radius: 24px;
+                grid-template-columns: 1fr;
+            }
+            .page { padding-bottom: 48px; }
+        }
+
         @media (min-width: 720px) {
             .rmi-alert { align-items: center; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="corner corner-tl"></div>
-        <div class="corner corner-tr"></div>
-        <div class="corner corner-bl"></div>
-        <div class="corner corner-br"></div>
-
-        <div class="content">
-            <!-- Компания и телефон (верх) минималистично -->
-            <div style="gap: 10px; width:100%; flex-direction: column; margin-bottom:15px; display:flex; justify-content:center; align-items: center; font-size:1rem; letter-spacing:2px;">
-                <span style="font-weight:600;">Черкесск</span>
-                <span style="font-weight:600;">RMI MOTORS</span>
-                <span class="phone-plain">+7 928 388-08-85</span>
+    <header class="site-header">
+        <div class="site-header__inner">
+            <div class="brand">
+                <span class="brand__city">Черкесск</span>
+                <span class="brand__name">RMI MOTORS</span>
             </div>
+            <a class="header-phone" href="tel:+79283880885" data-phone-click data-phone-place="top">+7 928 388-08-85</a>
+        </div>
+    </header>
 
-            <br>
+    <main class="page">
+        <section class="hero">
+            <h1>За 2 дня<br>увеличим стоимость вашего авто для продажи</h1>
 
-            <!-- H1 заголовок -->
-            <h1 style="margin-top: 25px;"> За 2 дня <br> увеличим стоимость <br> вашего авто для продажи <br><br></h1>
-
-            <!-- Подзаголовок -->
             <div class="subhead">
                 Никаких А ЧТО ЗДЕСЬ? | А ПОЧЕМУ ЭТО СКРИПИТ? <br> Всё в одном месте: без очередей к мотористам, детейлерам и мойщикам. <br> Мы убираем вопросы, которые убивают цену при осмотре.
-                <div class="lead-block">
-                    <div class="lead-call">
-                        <div class="lead-call__label">Позвоните по номеру</div>
-                        <a class="lead-call__phone" href="tel:+79283880885" data-phone-click data-phone-place="top">+7 928 388-08-85</a>
-                    </div>
-                    <div class="lead-form-label">Оставьте заявку</div>
-                    <form class="lead-form" data-lead-form novalidate>
-                        <div class="lead-form__hp" aria-hidden="true">
-                            <label>Leave blank<input type="text" name="rmi_hp_token" tabindex="-1" autocomplete="off" value=""></label>
-                        </div>
-                        <div class="lead-form__row">
-                            <label for="lead-name-top">Имя</label>
-                            <input id="lead-name-top" type="text" name="name" autocomplete="name" required maxlength="150" placeholder="Как к вам обращаться">
-                        </div>
-                        <div class="lead-form__row">
-                            <label for="lead-phone-top">Телефон</label>
-                            <input id="lead-phone-top" type="tel" name="phone" autocomplete="tel" inputmode="tel" required placeholder="+7 9XX XXX-XX-XX">
-                        </div>
-                        <label class="lead-check">
-                            <input type="checkbox" name="consent_pd" value="1" required>
-                            <span>Даю <a href="./consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a>, принимаю <a href="./privacy.html" target="_blank" rel="noopener">политику</a> и <a href="./offer.html" target="_blank" rel="noopener">оферту</a></span>
-                        </label>
-                        <button class="lead-form__submit" type="submit">Оставить заявку</button>
-                        <div class="lead-form__msg" aria-live="polite"></div>
-                    </form>
-                </div>
             </div>
 
-            <img 
-                fetchpriority="high" 
-                src="img/main.webp" 
-                width="1230" 
-                height="1230" 
-                style="width: 100%; height: auto;" 
-                alt="Предпродажная подготовка автомобиля в RMI Motors, Черкесск"
-            >
-
-            <!-- Заголовок услуг (якорь для быстрых ссылок) -->
-            <div id="uslugi" style="background: #000; color: #fff; padding: 50px 10px; margin: 30px 0; text-align: center; width: 100%; scroll-margin-top: 16px;">
-                <div style="font-size: 35px; font-weight: 700; line-height: 1;">Услуги</div>
+            <div class="hero-call">
+                <div class="lead-call__label">Позвоните по номеру</div>
+                <a class="lead-call__phone" href="tel:+79283880885" data-phone-click data-phone-place="hero">+7 928 388-08-85</a>
             </div>
 
-            <!-- Список услуг — 3 направления (блоки) -->
-            <div class="services-panel">
-                <div class="service-category">
-                    <div class="service-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" fill="none"
-                             xmlns="http://www.w3.org/2000/svg">
-                            <path d="M7 36L14 24C17 19 23 16 31 16H43L56 27V39H7V36Z"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linejoin="round"/>
-                            <path d="M17 35L23 25H42L51 35H17Z"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linejoin="round"/>
-                            <path d="M31 7V12M44 11L41 16M53 20L48 22"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linecap="round"/>
-                            <path d="M10 45H54"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <h3>Полировка фар и удаление сколов</h3>
-                    <ul class="service-list">
-                        <li>Полировка фар Черкесск: убираем «катаракту», мутность и улучшаем внешний вид перед продажей</li>
-                        <li>Удаление сколов без покраски и локальное замазывание сколов</li>
-                    </ul>
-                </div>
-                <div class="service-category">
-                    <div class="service-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" fill="none"
-                             xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 40L16 25C17 21 20 18 25 18H39C44 18 47 21 48 25L52 40V48H12V40Z"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linejoin="round"/>
-                            <path d="M17 36H47M20 26H44"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linecap="round"/>
-                            <path d="M12 40H7V45H12M52 40H57V45H52"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linejoin="round"/>
-                            <circle cx="20" cy="43" r="2" fill="currentColor"/>
-                            <circle cx="44" cy="43" r="2" fill="currentColor"/>
-                            <path d="M27 11L31 15L39 7"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </div>
-                    <h3>Предпродажная подготовка автомобиля в Черкесске</h3>
-                    <ul class="service-list">
-                        <li>Подготовка авто к продаже в Черкесске: подкапотная эстетика, штатная гофра, аккуратная проводка и клипсы</li>
-                        <li>Предпродажная подготовка авто: ревизия патрубков и шлангов, визуальный порядок и чистота</li>
-                        <li>Подготовка автомобиля к продаже под требования покупателя и осмотра</li>
-                    </ul>
-                </div>
-                <div class="service-category">
-                    <div class="service-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" fill="none"
-                             xmlns="http://www.w3.org/2000/svg">
-                            <path d="M39 10C45 7 52 10 54 16L44 26L38 20L28 30L34 36L44 26L54 36L34 56L24 46L34 36"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M24 46L14 56"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linecap="round"/>
-                            <path d="M10 12L20 22M20 12L10 22"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <h3>Мелкий ремонт перед продажей</h3>
-                    <ul class="service-list">
-                        <li>Протяжка креплений, устранение люфтов и мелких замечаний по кузову и салону</li>
-                        <li>Локальная подварка (точечно, где это критично для осмотра и безопасной эксплуатации)</li>
-                    </ul>
-                </div>
+            <div class="hero-photo">
+                <img
+                    fetchpriority="high"
+                    src="img/main.webp"
+                    width="1230"
+                    height="1230"
+                    alt="Предпродажная подготовка автомобиля в RMI Motors, Черкесск"
+                >
             </div>
+        </section>
 
-            <!-- Блок с комплексной ценой (белый на чёрном) -->
-            <div id="preimushestva" style="background: #000; color: #fff; padding: 50px 10px; margin: 30px 0; text-align: center; width: 100%; scroll-margin-top: 16px;">
-                <div style="font-size: 35px; font-weight: 700; line-height: 1;">Преимущества</div>
+        <div id="uslugi" class="section-banner">
+            <div class="section-banner__title">Услуги</div>
+        </div>
+
+        <div class="services-panel">
+            <div class="service-category">
+                <div class="service-icon" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <path d="M7 36L14 24C17 19 23 16 31 16H43L56 27V39H7V36Z"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linejoin="round"/>
+                        <path d="M17 35L23 25H42L51 35H17Z"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linejoin="round"/>
+                        <path d="M31 7V12M44 11L41 16M53 20L48 22"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linecap="round"/>
+                        <path d="M10 45H54"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h3>Полировка фар и удаление сколов</h3>
+                <ul class="service-list">
+                    <li>Полировка фар Черкесск: убираем «катаракту», мутность и улучшаем внешний вид перед продажей</li>
+                    <li>Удаление сколов без покраски и локальное замазывание сколов</li>
+                </ul>
             </div>
-
-            <!-- Блок «Почему мы?» — 4 причины, крупно -->
-            <div class="benefits-grid">
-                <div class="benefit-card">
-                    <div class="benefit-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" fill="none"
-                             xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="32" cy="32" r="23"
-                                    stroke="currentColor" stroke-width="2.5"/>
-                            <path d="M32 16V32L44 39"
-                                  stroke="currentColor" stroke-width="3"
-                                  stroke-linecap="square" stroke-linejoin="round"/>
-                            <path d="M32 5V9M59 32H55"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <div class="benefit-title">Экономия нервов<br>и времени</div>
-                    <div class="benefit-desc">Забудьте про логистику «мойка-полировка-электрик-химчистка». Весь комплекс работ выполняется за 1-2 дня с внимательным отношением к деталям.</div>
+            <div class="service-category">
+                <div class="service-icon" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 40L16 25C17 21 20 18 25 18H39C44 18 47 21 48 25L52 40V48H12V40Z"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linejoin="round"/>
+                        <path d="M17 36H47M20 26H44"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linecap="round"/>
+                        <path d="M12 40H7V45H12M52 40H57V45H52"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linejoin="round"/>
+                        <circle cx="20" cy="43" r="2" fill="currentColor"/>
+                        <circle cx="44" cy="43" r="2" fill="currentColor"/>
+                        <path d="M27 11L31 15L39 7"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
                 </div>
-                <div class="benefit-card">
-                    <div class="benefit-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" fill="none"
-                             xmlns="http://www.w3.org/2000/svg">
-                            <path d="M32 7L37 24L54 29L37 34L32 51L27 34L10 29L27 24L32 7Z"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linejoin="round"/>
-                            <path d="M49 43L51 49L57 51L51 53L49 59L47 53L41 51L47 49L49 43Z"
-                                  stroke="currentColor" stroke-width="2"
-                                  stroke-linejoin="round"/>
-                        </svg>
-                    </div>
-                    <div class="benefit-title">Эффект обслуженного <br>автомобиля</div>
-                    <div class="benefit-desc">Создаём ощущение, что за машиной ухаживали и обращались с ней бережно: ухоженный вид, отсутствие мелких недочётов — покупатель видит заботу в каждой детали и проникается доверием.</div>
-                </div>
-                <div class="benefit-card">
-                    <div class="benefit-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" fill="none"
-                             xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 56V8"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linecap="square"/>
-                            <path d="M13 11H49L40 22L49 33H13"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linejoin="round"/>
-                            <path d="M24 18L36 28M36 18L24 28"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <div class="benefit-title">Убираем <br>«красные флаги»</div>
-                    <div class="benefit-desc">Устраняем именно то, на что покупатель смотрит в первую очередь: мутные фары, сколы, сопли изоленты под капотом, скрипящий салон.</div>
-                </div>
-                <div class="benefit-card">
-                    <div class="benefit-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" fill="none"
-                             xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 10H52V54H12V10Z"
-                                  stroke="currentColor" stroke-width="2.5"/>
-                            <path d="M21 22H43M21 32H43M21 42H34"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linecap="square"/>
-                            <path d="M39 42L43 46L51 37"
-                                  stroke="currentColor" stroke-width="2.5"
-                                  stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </div>
-                    <div class="benefit-title">Фиксированная цена<br>и только необходимые работы</div>
-                    <div class="benefit-desc">Цена не вырастет после первичного осмотра и дефектовки — никаких «ой, тут сложный случай». Платите ровно столько, сколько обговорили.</div>
-                </div>
+                <h3>Предпродажная подготовка автомобиля в Черкесске</h3>
+                <ul class="service-list">
+                    <li>Подготовка авто к продаже в Черкесске: подкапотная эстетика, штатная гофра, аккуратная проводка и клипсы</li>
+                    <li>Предпродажная подготовка авто: ревизия патрубков и шлангов, визуальный порядок и чистота</li>
+                    <li>Подготовка автомобиля к продаже под требования покупателя и осмотра</li>
+                </ul>
             </div>
+            <div class="service-category">
+                <div class="service-icon" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <path d="M39 10C45 7 52 10 54 16L44 26L38 20L28 30L34 36L44 26L54 36L34 56L24 46L34 36"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M24 46L14 56"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linecap="round"/>
+                        <path d="M10 12L20 22M20 12L10 22"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h3>Мелкий ремонт перед продажей</h3>
+                <ul class="service-list">
+                    <li>Протяжка креплений, устранение люфтов и мелких замечаний по кузову и салону</li>
+                    <li>Локальная подварка (точечно, где это критично для осмотра и безопасной эксплуатации)</li>
+                </ul>
+            </div>
+        </div>
 
-            <!-- Главное действие — заявка (черный блок) -->
-            <div id="zapisatsya" class="cta-black" style="scroll-margin-top: 16px;">
+        <div id="preimushestva" class="section-banner">
+            <div class="section-banner__title">Преимущества</div>
+        </div>
+
+        <div class="benefits-grid">
+            <div class="benefit-card">
+                <div class="benefit-icon" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="32" cy="32" r="23"
+                                stroke="currentColor" stroke-width="2.5"/>
+                        <path d="M32 16V32L44 39"
+                              stroke="currentColor" stroke-width="3"
+                              stroke-linecap="square" stroke-linejoin="round"/>
+                        <path d="M32 5V9M59 32H55"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="benefit-title">Экономия нервов<br>и времени</div>
+                <div class="benefit-desc">Забудьте про логистику «мойка-полировка-электрик-химчистка». Весь комплекс работ выполняется за 1-2 дня с внимательным отношением к деталям.</div>
+            </div>
+            <div class="benefit-card">
+                <div class="benefit-icon" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <path d="M32 7L37 24L54 29L37 34L32 51L27 34L10 29L27 24L32 7Z"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linejoin="round"/>
+                        <path d="M49 43L51 49L57 51L51 53L49 59L47 53L41 51L47 49L49 43Z"
+                              stroke="currentColor" stroke-width="2"
+                              stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="benefit-title">Эффект обслуженного <br>автомобиля</div>
+                <div class="benefit-desc">Создаём ощущение, что за машиной ухаживали и обращались с ней бережно: ухоженный вид, отсутствие мелких недочётов — покупатель видит заботу в каждой детали и проникается доверием.</div>
+            </div>
+            <div class="benefit-card">
+                <div class="benefit-icon" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 56V8"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linecap="square"/>
+                        <path d="M13 11H49L40 22L49 33H13"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linejoin="round"/>
+                        <path d="M24 18L36 28M36 18L24 28"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="benefit-title">Убираем <br>«красные флаги»</div>
+                <div class="benefit-desc">Устраняем именно то, на что покупатель смотрит в первую очередь: мутные фары, сколы, сопли изоленты под капотом, скрипящий салон.</div>
+            </div>
+            <div class="benefit-card">
+                <div class="benefit-icon" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 10H52V54H12V10Z"
+                              stroke="currentColor" stroke-width="2.5"/>
+                        <path d="M21 22H43M21 32H43M21 42H34"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linecap="square"/>
+                        <path d="M39 42L43 46L51 37"
+                              stroke="currentColor" stroke-width="2.5"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="benefit-title">Фиксированная цена<br>и только необходимые работы</div>
+                <div class="benefit-desc">Цена не вырастет после первичного осмотра и дефектовки — никаких «ой, тут сложный случай». Платите ровно столько, сколько обговорили.</div>
+            </div>
+        </div>
+
+        <div id="zapisatsya" class="cta-black">
+            <div>
                 <div class="company-name-large">RMI Motors</div>
                 <div class="lead-block lead-block--dark">
                     <div class="lead-call">
                         <div class="lead-call__label">Позвоните по номеру</div>
-                        <a class="cta-phone" href="tel:+79283880885" data-phone-click data-phone-place="bottom" style="font-size: clamp(1.6rem, 5vw, 3rem);">+7 928 388-08-85</a>
+                        <a class="lead-call__phone" href="tel:+79283880885" data-phone-click data-phone-place="bottom">+7 928 388-08-85</a>
                     </div>
                     <div class="lead-form-label">Оставьте заявку</div>
                     <form class="lead-form lead-form--dark" data-lead-form novalidate>
@@ -1116,63 +1033,65 @@
                         <div class="lead-form__msg" aria-live="polite"></div>
                     </form>
                 </div>
-                <div style="margin-top: 30px;">
-                    <div class="address-value">Адрес: г. Черкесск, территория ГСК Восток-5, 672</div>
-                    <div class="address-value">График работы: Ежедневно 10:00 - 21:00. Пятница - выходной</div>
+            </div>
+            <div class="cta-side">
+                <div class="cta-meta">
+                    <div class="cta-kicker">Адрес</div>
+                    <div class="address-value">г. Черкесск, территория ГСК Восток-5, 672</div>
+                    <div class="cta-kicker">График работы</div>
+                    <ul class="hours-list" id="hoursList">
+                        <li data-day="1"><span>Понедельник</span><span>10:00–21:00</span></li>
+                        <li data-day="2"><span>Вторник</span><span>10:00–21:00</span></li>
+                        <li data-day="3"><span>Среда</span><span>10:00–21:00</span></li>
+                        <li data-day="4"><span>Четверг</span><span>10:00–21:00</span></li>
+                        <li class="is-closed" data-day="5"><span>Пятница</span><span>выходной</span></li>
+                        <li data-day="6"><span>Суббота</span><span>10:00–21:00</span></li>
+                        <li data-day="0"><span>Воскресенье</span><span>10:00–21:00</span></li>
+                    </ul>
                 </div>
             </div>
-
-            <!-- Футер -->
-            <div class="footer-note">
-                RMI Motors · ИП Хубиев М. М. · <span id="workStatus">ежедневно 10:00–21:00, пт — выходной</span>
-                <br><span style="font-size:0.8rem;"><a href="./offer.html">Оферта</a> · <a href="./privacy.html">Персональные данные</a> · <a href="./consent.html">Согласие</a></span>
-                <br><span style="font-size:0.8rem;">© 2026 · +7 928 388-08-85 · Черкесск, территория ГСК Восток-5, 672</span>
-            </div>
         </div>
-    </div>
+
+        <div class="footer-note">
+            RMI Motors · ИП Хубиев М. М. · запись 24/7 · заявки онлайн
+            <br><span><a href="./offer.html">Оферта</a> · <a href="./privacy.html">Персональные данные</a> · <a href="./consent.html">Согласие</a></span>
+            <br><span>© 2026 · +7 928 388-08-85 · Черкесск, территория ГСК Восток-5, 672</span>
+        </div>
+    </main>
 
     <div class="rmi-alert" id="rmiAlert" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="rmiAlertText">
         <div class="rmi-alert__card">
             <p class="rmi-alert__text" id="rmiAlertText"></p>
             <a class="rmi-alert__phone" id="rmiAlertPhone" href="tel:+79283880885">8 928 388-08-85</a>
             <div class="rmi-alert__actions">
-                <button type="button" class="rmi-alert__close" id="rmiAlertClose">Понятно</button>
+                <a class="rmi-alert__call" id="rmiAlertCall" href="tel:+79283880885" data-phone-click data-phone-place="alert">Позвонить</a>
             </div>
         </div>
     </div>
 
     <script defer>
         (function () {
-            const statusEl = document.getElementById('workStatus');
-            if (statusEl) {
-                const now = new Date();
-                const day = now.getDay(); // 0 вс … 5 пт … 6 сб
-                const hour = now.getHours();
-                const fridayClosed = day === 5;
-                const withinHours = hour >= 10 && hour < 21;
-                if (fridayClosed) {
-                    statusEl.textContent = 'пятница — выходной · заявки онлайн';
-                } else if (withinHours) {
-                    statusEl.textContent = 'открыто · заявки онлайн';
-                } else if (day === 4) {
-                    // четверг вне часов → следующий рабочий день суббота
-                    statusEl.textContent = 'запись 24/7 · сб с 10:00';
-                } else {
-                    statusEl.textContent = 'запись 24/7 · заявки онлайн';
-                }
+            const hoursList = document.getElementById('hoursList');
+            if (hoursList) {
+                const today = String(new Date().getDay());
+                hoursList.querySelectorAll('li[data-day]').forEach(function (item) {
+                    if (item.getAttribute('data-day') === today) {
+                        item.classList.add('is-today');
+                    }
+                });
             }
 
             const MASTER_PHONE_DISPLAY = '8 928 388-08-85';
             const MASTER_PHONE_TEL = 'tel:+79283880885';
             const ALERT_FORM_IDLE =
-                'Если не хочешь оставлять заявку — можешь просто позвонить и рассказать, что тебя интересует.<br>Мастер проконсультирует по твоей задаче и назначит время встречи.';
+                'Если не хочешь оставлять заявку — можешь просто позвонить и рассказать, что тебя интересует.\nМастер проконсультирует по твоей задаче и назначит время встречи.';
             const ALERT_DWELL_60 =
-                'Чтобы не тратить время на чтение, можешь просто позвонить мастеру.<br>За пару минут получишь ответы на вопросы и договоришься с мастером по времени.';
+                'Чтобы не тратить время на чтение, можешь просто позвонить мастеру.\nЗа пару минут получишь ответы на вопросы и договоришься с мастером по времени.';
 
             const alertRoot = document.getElementById('rmiAlert');
             const alertText = document.getElementById('rmiAlertText');
             const alertPhone = document.getElementById('rmiAlertPhone');
-            const alertClose = document.getElementById('rmiAlertClose');
+            const alertCall = document.getElementById('rmiAlertCall');
             let alertOpen = false;
             const shownKeys = Object.create(null);
 
@@ -1200,6 +1119,10 @@
                     alertPhone.href = MASTER_PHONE_TEL;
                     alertPhone.textContent = MASTER_PHONE_DISPLAY;
                 }
+                if (alertCall) {
+                    alertCall.href = MASTER_PHONE_TEL;
+                    alertCall.textContent = 'Позвонить';
+                }
                 alertRoot.hidden = false;
                 alertRoot.setAttribute('aria-hidden', 'false');
                 alertOpen = true;
@@ -1207,7 +1130,7 @@
                     alertRoot.classList.add('is-open');
                 });
             }
-            if (alertClose) alertClose.addEventListener('click', closeRmiAlert);
+            if (alertCall) alertCall.addEventListener('click', closeRmiAlert);
             if (alertRoot) {
                 alertRoot.addEventListener('click', function (e) {
                     if (e.target === alertRoot) closeRmiAlert();
@@ -1295,9 +1218,66 @@
                 msg.className = 'lead-form__msg' + (type ? ' ' + type : '');
             }
 
+            function trackFormEvent(type) {
+                const KEY = 'rmi_form_evt_' + type;
+                try {
+                    if (sessionStorage.getItem(KEY) === '1') return;
+                    sessionStorage.setItem(KEY, '1');
+                } catch (e) {}
+                let visitorKey = '';
+                try { visitorKey = localStorage.getItem('rmi_vid') || ''; } catch (e) {}
+                const payload = JSON.stringify({
+                    event: type,
+                    visitor_key: visitorKey
+                });
+                try {
+                    if (navigator.sendBeacon) {
+                        const blob = new Blob([payload], { type: 'application/json' });
+                        if (navigator.sendBeacon('api/form_event.php', blob)) return;
+                    }
+                } catch (e) {}
+                try {
+                    fetch('api/form_event.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: payload,
+                        keepalive: true,
+                        credentials: 'same-origin'
+                    }).catch(function () {});
+                } catch (e) {}
+            }
+
+            (function bindFormFunnel() {
+                const form = document.querySelector('[data-lead-form]');
+                if (!form) return;
+                if ('IntersectionObserver' in window) {
+                    const io = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (entry) {
+                            if (!entry.isIntersecting) return;
+                            trackFormEvent('form_view');
+                            io.disconnect();
+                        });
+                    }, { threshold: 0.35 });
+                    io.observe(form);
+                } else {
+                    trackFormEvent('form_view');
+                }
+                form.addEventListener('focusin', function (e) {
+                    const t = e.target;
+                    if (!t || t.name === 'rmi_hp_token') return;
+                    trackFormEvent('form_focus');
+                });
+                form.querySelectorAll('input[name="name"], input[name="phone"]').forEach(function (input) {
+                    input.addEventListener('input', function () {
+                        if ((input.value || '').trim()) trackFormEvent('form_start');
+                    });
+                });
+            })();
+
             document.querySelectorAll('[data-lead-form]').forEach(function (form) {
                 form.addEventListener('submit', async function (event) {
                     event.preventDefault();
+                    trackFormEvent('form_submit_click');
                     const submit = form.querySelector('.lead-form__submit');
                     const name = (form.querySelector('[name="name"]') || {}).value || '';
                     const phone = (form.querySelector('[name="phone"]') || {}).value || '';
@@ -1314,6 +1294,7 @@
 
                     setMsg(form, '');
                     if (!consentBox || !consentBox.checked) {
+                        trackFormEvent('form_validation_error');
                         setMsg(form, 'Отметьте согласие на обработку персональных данных', 'err');
                         return;
                     }
@@ -1340,12 +1321,19 @@
                         });
                         const data = await response.json().catch(function () { return {}; });
                         if (!response.ok || !data.ok) {
+                            if (response.status === 422) {
+                                trackFormEvent('form_validation_error');
+                            } else {
+                                trackFormEvent('form_submit_error');
+                            }
                             setMsg(form, (data && data.error) || 'Не удалось отправить заявку', 'err');
                             return;
                         }
+                        trackFormEvent('form_submit_success');
                         form.reset();
                         setMsg(form, 'Заявка принята. Мы перезвоним.', 'ok');
                     } catch (e) {
+                        trackFormEvent('form_submit_error');
                         setMsg(form, 'Нет связи с сервером. Попробуйте ещё раз.', 'err');
                     } finally {
                         if (submit) submit.disabled = false;
@@ -1421,7 +1409,7 @@
           "opens": "10:00",
           "closes": "21:00"
         }
-      },
+      ],
       "hasOfferCatalog": {
         "@type": "OfferCatalog",
         "name": "Услуги RMI Motors",

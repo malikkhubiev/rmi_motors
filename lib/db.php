@@ -186,6 +186,25 @@ function visitor_page_hit_map(): array
     ];
 }
 
+/** form event → колонка visitors */
+function visitor_form_event_map(): array
+{
+    return [
+        'form_view' => 'form_view_at',
+        'form_focus' => 'form_focus_at',
+        'form_start' => 'form_start_at',
+        'form_validation_error' => 'form_validation_error_at',
+        'form_submit_click' => 'form_submit_click_at',
+        'form_submit_success' => 'form_submit_success_at',
+        'form_submit_error' => 'form_submit_error_at',
+    ];
+}
+
+function visitor_form_event_columns(): array
+{
+    return array_values(visitor_form_event_map());
+}
+
 function ensure_visitors_table(PDO $pdo): void
 {
     $pdo->exec(
@@ -208,6 +227,13 @@ function ensure_visitors_table(PDO $pdo): void
             scroll_uslugi_at DATETIME NULL DEFAULT NULL,
             scroll_preimushestva_at DATETIME NULL DEFAULT NULL,
             scroll_zapisatsya_at DATETIME NULL DEFAULT NULL,
+            form_view_at DATETIME NULL DEFAULT NULL,
+            form_focus_at DATETIME NULL DEFAULT NULL,
+            form_start_at DATETIME NULL DEFAULT NULL,
+            form_validation_error_at DATETIME NULL DEFAULT NULL,
+            form_submit_click_at DATETIME NULL DEFAULT NULL,
+            form_submit_success_at DATETIME NULL DEFAULT NULL,
+            form_submit_error_at DATETIME NULL DEFAULT NULL,
             PRIMARY KEY (id),
             UNIQUE KEY uq_visitor_key (visitor_key),
             KEY idx_dwell (max_dwell_sec),
@@ -228,6 +254,12 @@ function ensure_visitors_table(PDO $pdo): void
     }
 
     foreach (visitor_scroll_columns() as $col) {
+        if (!db_has_column($pdo, 'visitors', $col)) {
+            $pdo->exec("ALTER TABLE visitors ADD COLUMN {$col} DATETIME NULL DEFAULT NULL");
+        }
+    }
+
+    foreach (visitor_form_event_columns() as $col) {
         if (!db_has_column($pdo, 'visitors', $col)) {
             $pdo->exec("ALTER TABLE visitors ADD COLUMN {$col} DATETIME NULL DEFAULT NULL");
         }

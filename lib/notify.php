@@ -39,13 +39,21 @@ function notify_new_lead(array $lead): bool
 
 /**
  * Пуш в MAX по поведенческим метрикам (один раз на визитора на событие).
- * kind: dwell_60 | form
+ * kind: dwell_60 | form_view | form_focus | form_start | form_validation_error
+ *     | form_submit_click | form_submit_success | form_submit_error
  */
 function notify_traffic_signal(string $kind): bool
 {
     $labels = [
         'dwell_60' => 'На сайте больше 60 секунд',
         'form' => 'Кликнул по форме',
+        'form_view' => 'Увидел форму',
+        'form_focus' => 'Поставил курсор в форму',
+        'form_start' => 'Начал заполнять форму',
+        'form_validation_error' => 'Ошибка проверки формы',
+        'form_submit_click' => 'Нажал «Оставить заявку»',
+        'form_submit_success' => 'Форма отправилась успешно',
+        'form_submit_error' => 'Форма не отправилась',
     ];
     if (!isset($labels[$kind])) {
         return false;
@@ -56,7 +64,8 @@ function notify_traffic_signal(string $kind): bool
     $adminUrl = $siteUrl . '/traffic.php';
 
     [$dateStr, $timeStr] = notify_now_parts();
-    $text = $labels[$kind] . "\n"
+    $text = "Тип: {$kind}\n"
+        . $labels[$kind] . "\n"
         . "Дата: {$dateStr}\n"
         . "Время: {$timeStr}";
 
@@ -75,8 +84,10 @@ function notify_phone_click(string $place = '', array $ctx = []): bool
     $siteUrl = rtrim((string) ($cfg['site_url'] ?? 'https://rmi.malik-khubiev.ru'), '/');
 
     $placeLabels = [
-        'top' => 'верхняя форма',
-        'bottom' => 'нижняя форма',
+        'top' => 'шапка',
+        'hero' => 'первый экран',
+        'bottom' => 'блок записи',
+        'alert' => 'модалка',
     ];
     $placeKey = preg_replace('/[^a-z_]/', '', strtolower($place)) ?: '';
     $placeText = $placeLabels[$placeKey] ?? ($placeKey !== '' ? $placeKey : '');

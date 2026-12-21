@@ -93,6 +93,20 @@ $traffic = [
     'privacy_pct' => 0,
     'consent' => 0,
     'consent_pct' => 0,
+    'form_view' => 0,
+    'form_view_pct' => 0,
+    'form_focus' => 0,
+    'form_focus_pct' => 0,
+    'form_start' => 0,
+    'form_start_pct' => 0,
+    'form_validation_error' => 0,
+    'form_validation_error_pct' => 0,
+    'form_submit_click' => 0,
+    'form_submit_click_pct' => 0,
+    'form_submit_success' => 0,
+    'form_submit_success_pct' => 0,
+    'form_submit_error' => 0,
+    'form_submit_error_pct' => 0,
 ];
 
 if (admin_logged_in()) {
@@ -353,8 +367,32 @@ function traffic_seg_active($cur, $want): bool
             <div class="l">Записаться · <?= h((string) $traffic['scroll_zapisatsya_pct']) ?>%</div>
         </div>
         <div class="card">
-            <div class="n"><?= (int) $traffic['form'] ?></div>
-            <div class="l">Кликнули форму · <?= h((string) $traffic['form_pct']) ?>%</div>
+            <div class="n"><?= (int) $traffic['form_view'] ?></div>
+            <div class="l">form_view · <?= h((string) $traffic['form_view_pct']) ?>%</div>
+        </div>
+        <div class="card">
+            <div class="n"><?= (int) $traffic['form_focus'] ?></div>
+            <div class="l">form_focus · <?= h((string) $traffic['form_focus_pct']) ?>%</div>
+        </div>
+        <div class="card">
+            <div class="n"><?= (int) $traffic['form_start'] ?></div>
+            <div class="l">form_start · <?= h((string) $traffic['form_start_pct']) ?>%</div>
+        </div>
+        <div class="card">
+            <div class="n"><?= (int) $traffic['form_validation_error'] ?></div>
+            <div class="l">form_validation_error · <?= h((string) $traffic['form_validation_error_pct']) ?>%</div>
+        </div>
+        <div class="card">
+            <div class="n"><?= (int) $traffic['form_submit_click'] ?></div>
+            <div class="l">form_submit_click · <?= h((string) $traffic['form_submit_click_pct']) ?>%</div>
+        </div>
+        <div class="card">
+            <div class="n"><?= (int) $traffic['form_submit_success'] ?></div>
+            <div class="l">form_submit_success · <?= h((string) $traffic['form_submit_success_pct']) ?>%</div>
+        </div>
+        <div class="card">
+            <div class="n"><?= (int) $traffic['form_submit_error'] ?></div>
+            <div class="l">form_submit_error · <?= h((string) $traffic['form_submit_error_pct']) ?>%</div>
         </div>
         <div class="card">
             <div class="n"><?= (int) $traffic['phone'] ?></div>

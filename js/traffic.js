@@ -63,7 +63,6 @@
     let pageDwellSec = 0;
     let visibleSince = document.hidden ? null : Date.now();
     let lastSentDwell = baseDwell;
-    let formTouched = false;
     const reachedSections = Object.create(null);
     let pendingSections = [];
 
@@ -91,7 +90,6 @@
         {
           visitor_key: vid,
           dwell_sec: String(sec),
-          touched_form: formTouched ? "1" : "0",
           landing: PAGE_LANDING,
         },
         extra || {}
@@ -114,11 +112,6 @@
         }).catch(function () {});
       } catch {}
     }
-
-    window.__rmiTrackTouchForm = function () {
-      formTouched = true;
-      send({ touched_form: "1" });
-    };
 
     function maybeSendDwell(force) {
       const sec = activeDwell();
@@ -194,16 +187,6 @@
     setInterval(function () {
       maybeSendDwell(false);
     }, 5000);
-
-    function markFormTouch() {
-      if (formTouched) return;
-      formTouched = true;
-      send({ touched_form: 1 });
-    }
-    document.querySelectorAll("[data-lead-form], form.lead-form").forEach(function (form) {
-      form.addEventListener("pointerdown", markFormTouch, { passive: true, once: true });
-      form.addEventListener("focusin", markFormTouch, { once: true });
-    });
   }
 
   function runWhenAnalytics(fn) {

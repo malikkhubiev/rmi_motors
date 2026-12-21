@@ -203,12 +203,66 @@ function visitors_notify_first_signals(array $s): void
         if ((int) $s['prev_dwell'] < 60 && (int) $s['new_dwell'] >= 60) {
             notify_traffic_signal('dwell_60');
         }
-        if ((int) $s['prev_form'] < 1 && (int) $s['new_form'] >= 1) {
-            notify_traffic_signal('form');
-        }
+        // Форма теперь шлёт отдельные типы: form_view, form_focus, ...
     } catch (Throwable $e) {
         // трекинг не должен падать из‑за пуша
     }
+}
+
+/**
+ * Записать шаг формы и один раз уведомить по типу.
+ *
+ * @return array{saved:bool,first:bool,event:string}
+ */
+function visitors_record_form_event(string $visitorKey, string $event): array
+{
+    $map = visitor_form_event_map();
+    if (!isset($map[$event])) {
+        return ['saved' => false, 'first' => false, 'event' => $event];
+    }
+
+    $col = $map[$event];
+    $first = true;
+    $saved = false;
+
+    if ($visitorKey !== '') {
+        try {
+            $touch = in_array($event, ['form_focus', 'form_start', 'form_submit_click', 'form_submit_success'], true);
+            visitors_track([
+                'visitor_key' => $visitorKey,
+                'touched_form' => $touch,
+            ]);
+            $pdo = app_db();
+            $sel = $pdo->prepare(
+                "SELECT id, {$col} FROM visitors WHERE visitor_key = :k LIMIT 1"
+            );
+            $sel->execute([':k' => $visitorKey]);
+            $row = $sel->fetch();
+            if ($row) {
+                $saved = true;
+                if (!empty($row[$col])) {
+                    $first = false;
+                } else {
+                    $upd = $pdo->prepare(
+                        "UPDATE visitors SET {$col} = COALESCE({$col}, NOW()) WHERE id = :id"
+                    );
+                    $upd->execute([':id' => (int) $row['id']]);
+                }
+            }
+        } catch (Throwable $e) {
+            $saved = false;
+        }
+    }
+
+    if ($first) {
+        try {
+            require_once __DIR__ . '/notify.php';
+            notify_traffic_signal($event);
+        } catch (Throwable $e) {
+        }
+    }
+
+    return ['saved' => $saved, 'first' => $first, 'event' => $event];
 }
 
 /**
@@ -338,6 +392,16 @@ function traffic_stats(array $filters = []): array
         $out['scroll_' . $short . '_pct'] = $pct($n, $unique);
     }
 
+    foreach (visitor_form_event_map() as $event => $col) {
+        try {
+            $n = $count("{$col} IS NOT NULL");
+        } catch (Throwable $e) {
+            $n = 0;
+        }
+        $out[$event] = $n;
+        $out[$event . '_pct'] = $pct($n, $unique);
+    }
+
     return $out;
 }
 
@@ -388,6 +452,13 @@ function visitors_export_rows(string $from, string $to): array
             v.hit_privacy,
             v.hit_consent,
             v.touched_form,
+            v.form_view_at,
+            v.form_focus_at,
+            v.form_start_at,
+            v.form_validation_error_at,
+            v.form_submit_click_at,
+            v.form_submit_success_at,
+            v.form_submit_error_at,
             v.clicked_phone,
             v.left_lead,
             v.device_type,
