@@ -112,23 +112,20 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Предпродажная подготовка автомобиля в Черкесске за 1–2 дня: полировка фар, удаление сколов без покраски, мелкий ремонт перед продажей. RMI Motors, территория ГСК Восток-5, 672">
-    <meta name="keywords" content="предпродажная подготовка автомобиля, подготовка авто к продаже, предпродажная подготовка авто, подготовка авто к продаже в Черкесске, полировка фар Черкесск, удаление сколов без покраски, ремонт сколов авто, мелкий ремонт авто перед продажей, Карачаево-Черкесия, КЧР, Черкесск">
+    <meta name="description" content="Мастерская | КЧР в Черкесске. Мастер с опытом более 30 лет. Цена после осмотра не растёт. Территория ГСК Восток-5, 672">
+    <meta name="keywords" content="мастерская Черкесск, мастерская КЧР, ремонт Черкесск, мастер Черкесск, Карачаево-Черкесия, КЧР">
     <meta name="robots" content="index, follow, max-image-preview:large">
-    <meta name="author" content="RMI Motors">
+    <meta name="author" content="Мастерская | КЧР">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Предпродажная подготовка автомобиля в Черкесске - RMI Motors">
-    <meta property="og:description" content="Подготовка авто к продаже за 1–2 дня: полировка фар, удаление сколов без покраски и мелкий ремонт перед продажей в Черкесске.">
+    <meta property="og:title" content="Мастерская | КЧР">
+    <meta property="og:description" content="Мастерская в Черкесске. Мастер с опытом более 30 лет. Цена после осмотра не растёт.">
     <meta property="og:url" content="https://rmi.malik-khubiev.ru/">
-    <meta property="og:image" content="https://rmi.malik-khubiev.ru/img/main-img.webp">
-    <meta property="og:image:alt" content="Предпродажная подготовка автомобиля в RMI Motors, Черкесск">
     <meta property="og:locale" content="ru_RU">
-    <meta property="og:site_name" content="RMI Motors">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Предпродажная подготовка автомобиля в Черкесске - RMI Motors">
-    <meta name="twitter:description" content="Подготовка авто к продаже за 1–2 дня: полировка фар, удаление сколов без покраски и мелкий ремонт перед продажей в Черкесске.">
-    <meta name="twitter:image" content="https://rmi.malik-khubiev.ru/img/main-img.webp">
-    <meta name="apple-mobile-web-app-title" content="RMI Motors" />
+    <meta property="og:site_name" content="Мастерская | КЧР">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Мастерская | КЧР">
+    <meta name="twitter:description" content="Мастерская в Черкесске. Мастер с опытом более 30 лет. Цена после осмотра не растёт.">
+    <meta name="apple-mobile-web-app-title" content="Мастерская | КЧР" />
     <link rel="icon" type="image/x-icon" href="./img/favicon.ico">
     <link rel="icon" type="image/png" href="./img/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="./img/favicon.svg" />
@@ -138,11 +135,10 @@
     <link rel="canonical" href="https://rmi.malik-khubiev.ru/">
     <link rel="describedby" href="https://rmi.malik-khubiev.ru/llms.txt">
     <link rel="alternate" type="text/markdown" href="https://rmi.malik-khubiev.ru/index.md">
-    <title>Предпродажная подготовка автомобиля в Черкесске - RMI Motors</title>
+    <title>Мастерская | КЧР</title>
     <script>
         window.PAGE_LANDING = 'home';
         window.PAGE_SECTIONS = [
-            { key: 'uslugi', id: 'uslugi' },
             { key: 'preimushestva', id: 'preimushestva' },
             { key: 'zapisatsya', id: 'zapisatsya' }
         ];
@@ -253,9 +249,10 @@
 
         .brand__name {
             font-family: Widock, TikTokSans, sans-serif;
-            font-size: 1.05rem;
-            letter-spacing: 0.08em;
+            font-size: clamp(0.82rem, 3.4vw, 1.05rem);
+            letter-spacing: 0.04em;
             font-weight: 600;
+            line-height: 1.15;
         }
 
         .header-phone {
@@ -284,31 +281,29 @@
 
         .hero {
             display: grid;
-            grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+            grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
             grid-template-areas:
-                "copy photo"
-                "sub photo"
-                "call photo";
+                "copy call"
+                "sub call";
             gap: 18px 36px;
-            align-items: start;
+            align-items: stretch;
             padding: 36px 0 8px;
         }
 
-        .hero h1 { grid-area: copy; }
-        .hero .subhead { grid-area: sub; }
+        .hero h1 { grid-area: copy; align-self: end; }
+        .hero .subhead { grid-area: sub; align-self: start; }
         .hero .hero-call { grid-area: call; }
-        .hero .hero-photo { grid-area: photo; align-self: center; }
 
         h1 {
             font-family: Widock, TikTokSans, sans-serif;
-            font-size: clamp(1.85rem, 3.7vw, 3.05rem);
+            font-size: clamp(2rem, 5vw, 3.4rem);
             font-weight: 600;
             line-height: 1.08;
             letter-spacing: -0.04em;
         }
 
         .subhead {
-            max-width: 42rem;
+            max-width: none;
             font-size: clamp(1.05rem, 2.2vw, 1.28rem);
             color: var(--muted);
             line-height: 1.55;
@@ -316,16 +311,29 @@
 
         .hero-call {
             display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 14px 18px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: stretch;
+            gap: 12px;
             background: var(--paper);
             border: 1px solid var(--line);
             border-radius: 24px;
-            padding: 16px 18px;
+            padding: 22px 20px;
             box-shadow: var(--shadow);
-            width: fit-content;
+            width: 100%;
             max-width: 100%;
+            min-height: 100%;
+        }
+
+        .hero-messengers {
+            display: grid;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .hero-call .msg-btn {
+            width: 100%;
+            flex: none;
         }
 
         .lead-call__label {
@@ -349,25 +357,12 @@
             font-size: clamp(1.15rem, 3vw, 1.45rem);
             font-weight: 700;
             letter-spacing: -0.02em;
+            width: 100%;
         }
 
         .lead-call__phone:hover,
         .lead-call__phone:focus-visible {
             background: #ececec;
-        }
-
-        .hero-photo {
-            overflow: hidden;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            background: #000;
-            border: 1px solid var(--line);
-            width: 100%;
-        }
-
-        .hero-photo img {
-            width: 100%;
-            height: auto;
         }
 
         .section-banner {
@@ -496,9 +491,10 @@
 
         .company-name-large {
             font-family: Widock, TikTokSans, sans-serif;
-            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            font-size: clamp(1.45rem, 6.4vw, 2.6rem);
             letter-spacing: -0.03em;
             margin-bottom: 18px;
+            line-height: 1.05;
         }
 
         .cta-contact {
@@ -726,8 +722,15 @@
                 grid-template-areas:
                     "copy"
                     "sub"
-                    "call"
-                    "photo";
+                    "call";
+                align-items: start;
+            }
+            .hero h1,
+            .hero .subhead {
+                align-self: start;
+            }
+            .hero .hero-call {
+                min-height: 0;
             }
             .services-panel,
             .benefits-grid {
@@ -748,9 +751,10 @@
             .hero-call {
                 display: flex;
                 justify-content: start;
-                align-items: center;
+                align-items: stretch;
                 flex-direction: column;
                 width: 100%;
+                padding: 20px 16px;
             }
             .lead-call__phone {
                 width: 100%;
@@ -777,8 +781,8 @@
     <header class="site-header">
         <div class="site-header__inner">
             <div class="brand">
-                <span class="brand__city">Черкесск | КЧР</span>
-                <span class="brand__name">RMI MOTORS</span>
+                <span class="brand__city">Черкесск</span>
+                <span class="brand__name">Мастерская | КЧР</span>
             </div>
             <a class="header-phone" href="tel:+79283880885" data-phone-click data-phone-place="top">+7 928 388-08-85</a>
         </div>
@@ -786,25 +790,25 @@
 
     <main class="page">
         <section class="hero">
-            <h1>Через 2 дня<br>твоя машина<br>готова<br>к продаже</h1>
+            <h1>Сломалось —<br>приноси<br>в мастерскую</h1>
 
             <div class="subhead">
-                - Продашь быстрее, дороже и без сильного торга. <br> - Тебе не нужно быть механиком и ездить по всему городу. <br> - Более 30 лет опыта в ремонте автомобилей.
+                - Не нужно разбираться самому и искать мастеров по городу. <br> - Сначала смотрим, потом называем цену. <br> - Мастер с опытом более 30 лет.
             </div>
 
             <div class="hero-call">
                 <div class="lead-call__label">Номер мастера</div>
                 <a class="lead-call__phone" href="tel:+79283880885" data-phone-click data-phone-place="hero">+7 928 388-08-85</a>
-            </div>
-
-            <div class="hero-photo">
-                <img
-                    fetchpriority="high"
-                    src="img/main-img.webp"
-                    width="1230"
-                    height="1230"
-                    alt="Предпродажная подготовка автомобиля в RMI Motors, Черкесск"
-                >
+                <div class="hero-messengers">
+                    <a class="msg-btn msg-btn--wa" href="https://wa.me/79283880885" target="_blank" rel="noopener noreferrer" data-phone-click data-phone-place="hero-whatsapp">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.04 2C6.58 2 2.15 6.4 2.15 11.83c0 1.74.46 3.44 1.34 4.94L2 22l5.39-1.41a10 10 0 0 0 4.65 1.18h.01c5.46 0 9.89-4.4 9.89-9.83C21.94 6.4 17.5 2 12.04 2zm5.76 13.92c-.24.68-1.4 1.25-1.94 1.33-.5.08-1.12.11-1.81-.11-.42-.14-.95-.31-1.64-.61-2.88-1.25-4.76-4.15-4.9-4.34-.14-.2-1.16-1.54-1.16-2.94 0-1.4.73-2.09 1-2.37.24-.26.64-.38.86-.38.21 0 .43 0 .62.01.2.01.46-.07.72.55.27.64.9 2.2.98 2.36.08.16.13.35.03.56-.1.21-.16.34-.31.52-.16.18-.33.4-.47.54-.16.15-.32.32-.14.62.18.3.81 1.33 1.74 2.16 1.2 1.06 2.2 1.39 2.52 1.55.32.15.5.13.69-.08.18-.21.78-.9.99-1.21.21-.31.42-.26.7-.15.28.1 1.79.84 2.1.99.3.16.5.23.58.36.07.13.07.76-.17 1.44z"/></svg>
+                        WhatsApp
+                    </a>
+                    <a class="msg-btn msg-btn--tg" href="https://t.me/+79283880885" target="_blank" rel="noopener noreferrer" data-phone-click data-phone-place="hero-telegram">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M21.15 3.35 2.7 10.48c-1.26.5-1.25 1.2-.23 1.51l4.74 1.48 11-6.94c.52-.32 1-.15.61.21l-8.9 8.04-.34 5.1c.5 0 .72-.23.99-.5l2.39-2.31 4.97 3.67c.92.51 1.58.25 1.81-.85l3.27-15.42c.33-1.34-.51-1.95-1.86-1.52z"/></svg>
+                        Telegram
+                    </a>
+                </div>
             </div>
         </section>
 
@@ -817,19 +821,15 @@
                 <div class="benefit-icon" aria-hidden="true">
                     <svg viewBox="0 0 64 64" fill="none"
                          xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 56V8"
-                              stroke="currentColor" stroke-width="2.5"
-                              stroke-linecap="square"/>
-                        <path d="M13 11H49L40 22L49 33H13"
-                              stroke="currentColor" stroke-width="2.5"
-                              stroke-linejoin="round"/>
-                        <path d="M24 18L36 28M36 18L24 28"
+                        <circle cx="32" cy="22" r="9"
+                                stroke="currentColor" stroke-width="2.5"/>
+                        <path d="M16 52c2.4-10 8.4-15 16-15s13.6 5 16 15"
                               stroke="currentColor" stroke-width="2.5"
                               stroke-linecap="round"/>
                     </svg>
                 </div>
-                <div class="benefit-title">Убираем <br>«красные флаги»</div>
-                <div class="benefit-desc">Устраняем то, на что Покупатель смотрит сразу: мутные фары, сколы, сопли изоленты под капотом, скрипящий салон.</div>
+                <div class="benefit-title">Не нужно быть<br>специалистом</div>
+                <div class="benefit-desc">Расскажешь, что не так — дальше мастер разберётся.<br>Тебе не нужно знать, как это устроено.</div>
             </div>
             <div class="benefit-card">
                 <div class="benefit-icon" aria-hidden="true">
@@ -863,28 +863,27 @@
                     </svg>
                 </div>
                 <div class="benefit-title">Экономия нервов<br>и времени</div>
-                <div class="benefit-desc">Не тратишь время и бензин на поездки по мастерам.<br>Все работы выполняем в одном месте.</div>
+                <div class="benefit-desc">Не тратишь время на поиски, кто возьмётся.<br>Всё решаем в мастерской.</div>
             </div>
             <div class="benefit-card">
                 <div class="benefit-icon" aria-hidden="true">
                     <svg viewBox="0 0 64 64" fill="none"
                          xmlns="http://www.w3.org/2000/svg">
-                        <path d="M32 7L37 24L54 29L37 34L32 51L27 34L10 29L27 24L32 7Z"
+                        <circle cx="32" cy="26" r="12"
+                                stroke="currentColor" stroke-width="2.5"/>
+                        <path d="M26 36L22 52L32 46L42 52L38 36"
                               stroke="currentColor" stroke-width="2.5"
-                              stroke-linejoin="round"/>
-                        <path d="M49 43L51 49L57 51L51 53L49 59L47 53L41 51L47 49L49 43Z"
-                              stroke="currentColor" stroke-width="2"
                               stroke-linejoin="round"/>
                     </svg>
                 </div>
-                <div class="benefit-title">Эффект обслуженного <br>авто</div>
-                <div class="benefit-desc">Покупатель чувствует, что за машиной ухаживали. <br> Покупатель видит порядок и проникается доверием.</div>
+                <div class="benefit-title">Мастер с опытом<br>более 30 лет</div>
+                <div class="benefit-desc">Руки набиты за годы работы.<br> Говорит по делу, без лишних обещаний.</div>
             </div>
         </div>
 
         <div id="zapisatsya" class="cta-black">
             <div class="cta-contact">
-                <div class="company-name-large">RMI Motors</div>
+                <div class="company-name-large">Мастерская | КЧР</div>
                 <a class="cta-phone" href="tel:+79283880885" data-phone-click data-phone-place="bottom">
                     <span class="cta-phone__label">Номер мастера</span>
                     <span class="cta-phone__num">+7 928 388-08-85</span>
@@ -919,7 +918,7 @@
         </div>
 
         <div class="footer-note">
-            RMI Motors · ИП Хубиев М. М. · звоните и пишите
+            Мастерская | КЧР · ИП Хубиев М. М. · звоните и пишите
             <br><span><a href="./offer.html">Оферта</a> · <a href="./privacy.html">Персональные данные</a> · <a href="./consent.html">Согласие</a></span>
             <br><span>© 2026 · +7 928 388-08-85 · Черкесск, территория ГСК Восток-5, 672</span>
         </div>
@@ -1072,11 +1071,10 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "AutoRepair",
-      "name": "RMI Motors",
+      "@type": "LocalBusiness",
+      "name": "Мастерская | КЧР",
       "url": "https://rmi.malik-khubiev.ru/",
-      "image": "https://rmi.malik-khubiev.ru/img/main-img.webp",
-      "description": "Предпродажная подготовка автомобиля в Черкесске: полировка фар, удаление сколов без покраски и мелкий ремонт перед продажей за 1–2 дня.",
+      "description": "Мастерская в Черкесске, КЧР. Мастер с опытом более 30 лет. Цена после осмотра не растёт.",
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "территория ГСК Восток-5, 672",
@@ -1103,37 +1101,7 @@
           "opens": "10:00",
           "closes": "21:00"
         }
-      ],
-      "hasOfferCatalog": {
-        "@type": "OfferCatalog",
-        "name": "Услуги RMI Motors",
-        "itemListElement": [
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Полировка фар и удаление сколов",
-              "description": "Полировка фар, удаление сколов без покраски и локальное замазывание сколов перед продажей."
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Предпродажная подготовка автомобиля",
-              "description": "Подготовка авто к продаже: подкапотная эстетика, ревизия патрубков и шлангов, визуальный порядок и чистота."
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Мелкий ремонт перед продажей",
-              "description": "Протяжка креплений, устранение люфтов и мелких замечаний по кузову и салону, локальная подварка при необходимости."
-            }
-          }
-        ]
-      }
+      ]
     }
     </script>
     <script type="application/ld+json">
@@ -1143,18 +1111,10 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "За сколько времени можно подготовить машину к продаже?",
+          "name": "Нужно ли самому разбираться в поломке?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Комплекс работ выполняется за 1–2 дня."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Какие услуги входят в предпродажную подготовку в RMI Motors?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Полировка фар и удаление сколов без покраски, предпродажная подготовка автомобиля и мелкий ремонт перед продажей."
+            "text": "Нет. Достаточно рассказать, что не так. Мастер посмотрит и скажет, что можно сделать."
           }
         },
         {
@@ -1162,12 +1122,12 @@
           "name": "Цена может вырасти после осмотра?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Нет. Цена фиксированная: платите ровно столько, сколько обговорили после первичного осмотра и дефектовки."
+            "text": "Нет. Цена фиксированная: платите ровно столько, сколько обговорили после первичного осмотра."
           }
         },
         {
           "@type": "Question",
-          "name": "Где находится RMI Motors и какой график работы?",
+          "name": "Где находится мастерская и какой график работы?",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Адрес: г. Черкесск, территория ГСК Восток-5, 672. График: ежедневно с 10:00 до 21:00, пятница — выходной."

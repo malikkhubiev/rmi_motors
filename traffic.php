@@ -152,7 +152,7 @@ function traffic_seg_active($cur, $want): bool
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
-    <title>Трафик — RMI Motors</title>
+    <title>Трафик — Мастерская | КЧР</title>
     <style>
         :root {
             --bg: #f3f1ec;

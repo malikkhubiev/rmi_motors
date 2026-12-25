@@ -8,7 +8,7 @@ declare(strict_types=1);
 function notify_new_lead(array $lead): bool
 {
     $cfg = app_config();
-    $product = (string) (($cfg['product']['title'] ?? '') ?: 'RMI Motors');
+    $product = (string) (($cfg['product']['title'] ?? '') ?: 'Мастерская | КЧР');
     $siteUrl = rtrim((string) ($cfg['site_url'] ?? 'https://rmi.malik-khubiev.ru'), '/');
     $adminUrl = $siteUrl . '/traffic.php';
 
@@ -80,7 +80,7 @@ function notify_traffic_signal(string $kind): bool
 function notify_phone_click(string $place = '', array $ctx = []): bool
 {
     $cfg = app_config();
-    $product = (string) (($cfg['product']['title'] ?? '') ?: 'RMI Motors');
+    $product = (string) (($cfg['product']['title'] ?? '') ?: 'Мастерская | КЧР');
     $siteUrl = rtrim((string) ($cfg['site_url'] ?? 'https://rmi.malik-khubiev.ru'), '/');
 
     $placeLabels = [

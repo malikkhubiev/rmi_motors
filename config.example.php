@@ -6,7 +6,7 @@ return [
     'admin_password' => 'ваш-пароль',
     'site_url' => 'https://rmi.malik-khubiev.ru',
     'product' => [
-        'title' => 'RMI Motors',
+        'title' => 'Мастерская | КЧР',
     ],
 
     // MySQL из панели reg.ru
