@@ -68,6 +68,7 @@ $segment = [
     'phone' => null,
     'lead' => null,
     'device' => '',
+    'source' => '',
 ];
 $traffic = [
     'unique' => 0,
@@ -123,7 +124,7 @@ if (admin_logged_in()) {
 function traffic_seg_url(array $segment, string $key, $value): string
 {
     $q = [];
-    foreach (['form', 'phone', 'lead', 'device'] as $k) {
+    foreach (['form', 'phone', 'lead', 'device', 'source'] as $k) {
         $cur = $segment[$k] ?? null;
         if ($k === $key) {
             $cur = $value;
@@ -312,6 +313,12 @@ function traffic_seg_active($cur, $want): bool
 
     <p class="funnel-row-title">Срезы ЦА</p>
     <div class="seg">
+        <div class="seg-row">
+            <span class="seg-label">Источник</span>
+            <a class="<?= traffic_seg_active($segment['source'] ?? '', '') ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'source', '')) ?>">Все</a>
+            <a class="<?= traffic_seg_active($segment['source'] ?? '', 'ozon') ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'source', 'ozon')) ?>">С Ozon</a>
+            <a class="<?= traffic_seg_active($segment['source'] ?? '', 'other') ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'source', 'other')) ?>">Не с Ozon</a>
+        </div>
         <div class="seg-row">
             <span class="seg-label">Номер</span>
             <a class="<?= traffic_seg_active($segment['phone'], null) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'phone', null)) ?>">Все</a>

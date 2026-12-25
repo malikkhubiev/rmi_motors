@@ -224,6 +224,13 @@ function ensure_visitors_table(PDO $pdo): void
             country VARCHAR(8) NOT NULL DEFAULT '',
             first_landing VARCHAR(64) NOT NULL DEFAULT '',
             last_landing VARCHAR(64) NOT NULL DEFAULT '',
+            utm_source VARCHAR(255) NOT NULL DEFAULT '',
+            utm_medium VARCHAR(255) NOT NULL DEFAULT '',
+            utm_campaign VARCHAR(255) NOT NULL DEFAULT '',
+            utm_content VARCHAR(255) NOT NULL DEFAULT '',
+            utm_term VARCHAR(255) NOT NULL DEFAULT '',
+            referrer VARCHAR(255) NOT NULL DEFAULT '',
+            from_ozon TINYINT(1) NOT NULL DEFAULT 0,
             scroll_uslugi_at DATETIME NULL DEFAULT NULL,
             scroll_preimushestva_at DATETIME NULL DEFAULT NULL,
             scroll_zapisatsya_at DATETIME NULL DEFAULT NULL,
@@ -241,7 +248,8 @@ function ensure_visitors_table(PDO $pdo): void
             KEY idx_phone (clicked_phone),
             KEY idx_lead (left_lead),
             KEY idx_device (device_type),
-            KEY idx_first_seen (first_seen)
+            KEY idx_first_seen (first_seen),
+            KEY idx_from_ozon (from_ozon)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
 
@@ -270,6 +278,13 @@ function ensure_visitors_table(PDO $pdo): void
         'left_lead' => 'TINYINT(1) NOT NULL DEFAULT 0',
         'device_type' => "VARCHAR(16) NOT NULL DEFAULT ''",
         'country' => "VARCHAR(8) NOT NULL DEFAULT ''",
+        'utm_source' => "VARCHAR(255) NOT NULL DEFAULT ''",
+        'utm_medium' => "VARCHAR(255) NOT NULL DEFAULT ''",
+        'utm_campaign' => "VARCHAR(255) NOT NULL DEFAULT ''",
+        'utm_content' => "VARCHAR(255) NOT NULL DEFAULT ''",
+        'utm_term' => "VARCHAR(255) NOT NULL DEFAULT ''",
+        'referrer' => "VARCHAR(255) NOT NULL DEFAULT ''",
+        'from_ozon' => 'TINYINT(1) NOT NULL DEFAULT 0',
     ];
     foreach ($visitorExtra as $col => $definition) {
         if (!db_has_column($pdo, 'visitors', $col)) {
@@ -279,6 +294,11 @@ function ensure_visitors_table(PDO $pdo): void
 
     try {
         $pdo->exec('ALTER TABLE visitors ADD KEY idx_first_seen (first_seen)');
+    } catch (Throwable $e) {
+        // индекс уже есть
+    }
+    try {
+        $pdo->exec('ALTER TABLE visitors ADD KEY idx_from_ozon (from_ozon)');
     } catch (Throwable $e) {
         // индекс уже есть
     }

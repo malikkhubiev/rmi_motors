@@ -2,6 +2,82 @@
 
 declare(strict_types=1);
 
+function visitor_clip_attr(string $value, int $max = 255): string
+{
+    $value = trim($value);
+    $value = preg_replace('/[\x00-\x1F\x7F]/u', '', $value) ?? '';
+    return mb_substr($value, 0, $max);
+}
+
+function visitor_normalize_utm_source(string $source): string
+{
+    return mb_strtolower(visitor_clip_attr($source));
+}
+
+function visitor_referrer_host(string $referrer): string
+{
+    $referrer = visitor_clip_attr($referrer, 512);
+    if ($referrer === '') {
+        return '';
+    }
+    $host = parse_url($referrer, PHP_URL_HOST);
+    if (!is_string($host) || $host === '') {
+        return '';
+    }
+    return mb_strtolower($host);
+}
+
+function visitor_host_is_ozon(string $host): bool
+{
+    if ($host === '') {
+        return false;
+    }
+    return $host === 'ozon.ru'
+        || $host === 'ozon.com'
+        || str_ends_with($host, '.ozon.ru')
+        || str_ends_with($host, '.ozon.com');
+}
+
+function visitor_source_is_ozon(string $source): bool
+{
+    $source = visitor_normalize_utm_source($source);
+    if ($source === '') {
+        return false;
+    }
+    return $source === 'ozon'
+        || $source === 'ozon.ru'
+        || $source === 'www.ozon.ru'
+        || str_starts_with($source, 'ozon');
+}
+
+/** Ozon: явный utm_source, иначе referrer ozon.ru при пустом источнике. */
+function visitor_is_ozon_traffic(string $source, string $referrer): bool
+{
+    if (visitor_source_is_ozon($source)) {
+        return true;
+    }
+    if (visitor_normalize_utm_source($source) !== '') {
+        return false;
+    }
+    return visitor_host_is_ozon(visitor_referrer_host($referrer));
+}
+
+/**
+ * @param array<string,mixed> $data
+ * @return array{utm_source:string,utm_medium:string,utm_campaign:string,utm_content:string,utm_term:string,referrer:string}
+ */
+function visitor_attribution_from_data(array $data): array
+{
+    return [
+        'utm_source' => visitor_clip_attr((string) ($data['utm_source'] ?? '')),
+        'utm_medium' => visitor_clip_attr((string) ($data['utm_medium'] ?? '')),
+        'utm_campaign' => visitor_clip_attr((string) ($data['utm_campaign'] ?? '')),
+        'utm_content' => visitor_clip_attr((string) ($data['utm_content'] ?? '')),
+        'utm_term' => visitor_clip_attr((string) ($data['utm_term'] ?? '')),
+        'referrer' => visitor_clip_attr((string) ($data['referrer'] ?? '')),
+    ];
+}
+
 /**
  * Upsert визитора и флаги поведения.
  *
@@ -14,7 +90,13 @@ declare(strict_types=1);
  *   device_type?:string,
  *   country?:string,
  *   landing?:string,
- *   sections?:string|string[]
+ *   sections?:string|string[],
+ *   utm_source?:string,
+ *   utm_medium?:string,
+ *   utm_campaign?:string,
+ *   utm_content?:string,
+ *   utm_term?:string,
+ *   referrer?:string
  * } $data
  * @return array{id:int,dwell:int}|null
  */
@@ -68,14 +150,21 @@ function visitors_track(array $data): ?array
     }
 
     $hitCols = array_values($pageHits);
+    $attrCols = [
+        'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+        'referrer', 'from_ozon',
+    ];
     $selectCols = array_merge(
         [
             'id', 'max_dwell_sec', 'touched_form', 'clicked_phone', 'left_lead',
             'device_type', 'country', 'first_landing', 'last_landing',
         ],
+        $attrCols,
         $hitCols,
         visitor_scroll_columns()
     );
+    $incomingAttr = visitor_attribution_from_data($data);
+    $incomingOzon = visitor_is_ozon_traffic($incomingAttr['utm_source'], $incomingAttr['referrer']) ? 1 : 0;
 
     $pdo = app_db();
     $sel = $pdo->prepare(
@@ -90,12 +179,16 @@ function visitors_track(array $data): ?array
             'touched_form', 'clicked_phone', 'left_lead',
             'device_type', 'country',
             'first_landing', 'last_landing',
+            'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+            'referrer', 'from_ozon',
         ];
         $vals = [
             ':k', 'NOW()', 'NOW()', ':dwell',
             ':form', ':phone', ':lead',
             ':device', ':country',
             ':first_landing', ':last_landing',
+            ':utm_source', ':utm_medium', ':utm_campaign', ':utm_content', ':utm_term',
+            ':referrer', ':from_ozon',
         ];
         $params = [
             ':k' => $key,
@@ -107,6 +200,13 @@ function visitors_track(array $data): ?array
             ':country' => $country,
             ':first_landing' => $landing,
             ':last_landing' => $landing,
+            ':utm_source' => $incomingAttr['utm_source'],
+            ':utm_medium' => $incomingAttr['utm_medium'],
+            ':utm_campaign' => $incomingAttr['utm_campaign'],
+            ':utm_content' => $incomingAttr['utm_content'],
+            ':utm_term' => $incomingAttr['utm_term'],
+            ':referrer' => $incomingAttr['referrer'],
+            ':from_ozon' => $incomingOzon,
         ];
         foreach ($hitCols as $col) {
             $cols[] = $col;
@@ -142,6 +242,23 @@ function visitors_track(array $data): ?array
     $prevCountry = trim((string) ($row['country'] ?? ''));
     $newCountry = $prevCountry !== '' ? $prevCountry : $country;
 
+    $mergedAttr = [];
+    foreach (['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'referrer'] as $attrKey) {
+        $prev = trim((string) ($row[$attrKey] ?? ''));
+        $mergedAttr[$attrKey] = $prev !== '' ? $prev : $incomingAttr[$attrKey];
+    }
+    if ($incomingOzon === 1) {
+        foreach (['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as $attrKey) {
+            if ($incomingAttr[$attrKey] !== '') {
+                $mergedAttr[$attrKey] = $incomingAttr[$attrKey];
+            }
+        }
+        if ($incomingAttr['referrer'] !== '' && trim((string) ($row['referrer'] ?? '')) === '') {
+            $mergedAttr['referrer'] = $incomingAttr['referrer'];
+        }
+    }
+    $newOzon = max((int) ($row['from_ozon'] ?? 0), $incomingOzon);
+
     $set = [
         'last_seen = NOW()',
         'max_dwell_sec = :dwell',
@@ -152,6 +269,13 @@ function visitors_track(array $data): ?array
         'country = :country',
         'last_landing = :last_landing',
         'first_landing = :first_landing',
+        'utm_source = :utm_source',
+        'utm_medium = :utm_medium',
+        'utm_campaign = :utm_campaign',
+        'utm_content = :utm_content',
+        'utm_term = :utm_term',
+        'referrer = :referrer',
+        'from_ozon = :from_ozon',
     ];
     $params = [
         ':dwell' => $newDwell,
@@ -164,6 +288,13 @@ function visitors_track(array $data): ?array
         ':first_landing' => ((string) $row['first_landing'] === '' && $landing !== '')
             ? $landing
             : (string) $row['first_landing'],
+        ':utm_source' => $mergedAttr['utm_source'],
+        ':utm_medium' => $mergedAttr['utm_medium'],
+        ':utm_campaign' => $mergedAttr['utm_campaign'],
+        ':utm_content' => $mergedAttr['utm_content'],
+        ':utm_term' => $mergedAttr['utm_term'],
+        ':referrer' => $mergedAttr['referrer'],
+        ':from_ozon' => $newOzon,
         ':id' => (int) $row['id'],
     ];
     foreach ($hitCols as $col) {
@@ -266,9 +397,10 @@ function visitors_record_form_event(string $visitorKey, string $event): array
 }
 
 /**
- * Срезы воронки из query: form/phone/lead = ''|0|1, device = ''|phone|tablet|pc
+ * Срезы воронки из query: form/phone/lead = ''|0|1, device = ''|phone|tablet|pc,
+ * source = ''|ozon|other
  *
- * @return array{form:?int,phone:?int,lead:?int,device:string}
+ * @return array{form:?int,phone:?int,lead:?int,device:string,source:string}
  */
 function traffic_segment_from_request(array $src): array
 {
@@ -286,16 +418,22 @@ function traffic_segment_from_request(array $src): array
         return null;
     };
 
+    $source = strtolower(trim((string) ($src['source'] ?? '')));
+    if ($source !== 'ozon' && $source !== 'other') {
+        $source = '';
+    }
+
     return [
         'form' => $tri($src['form'] ?? null),
         'phone' => $tri($src['phone'] ?? null),
         'lead' => $tri($src['lead'] ?? null),
         'device' => client_context_normalize_device((string) ($src['device'] ?? '')),
+        'source' => $source,
     ];
 }
 
 /**
- * @param array{form:?int,phone:?int,lead:?int,device?:string} $filters
+ * @param array{form:?int,phone:?int,lead:?int,device?:string,source?:string} $filters
  */
 function traffic_stats(array $filters = []): array
 {
@@ -321,6 +459,12 @@ function traffic_stats(array $filters = []): array
     if ($device !== '') {
         $where[] = 'device_type = :device';
         $params[':device'] = $device;
+    }
+    $source = strtolower(trim((string) ($filters['source'] ?? '')));
+    if ($source === 'ozon') {
+        $where[] = 'from_ozon = 1';
+    } elseif ($source === 'other') {
+        $where[] = 'from_ozon = 0';
     }
 
     $sqlWhere = $where ? (' WHERE ' . implode(' AND ', $where)) : '';
@@ -368,6 +512,7 @@ function traffic_stats(array $filters = []): array
             'phone' => $filters['phone'] ?? null,
             'lead' => $filters['lead'] ?? null,
             'device' => $device,
+            'source' => ($source === 'ozon' || $source === 'other') ? $source : '',
         ],
     ];
 
@@ -463,6 +608,8 @@ function visitors_export_rows(string $from, string $to): array
             v.left_lead,
             v.device_type,
             v.country,
+            v.from_ozon,
+            v.referrer,
             v.scroll_uslugi_at,
             v.scroll_preimushestva_at,
             v.scroll_zapisatsya_at,
@@ -472,11 +619,11 @@ function visitors_export_rows(string $from, string $to): array
             l.phone AS lead_phone,
             l.status AS lead_status,
             l.paid_at,
-            l.utm_source,
-            l.utm_medium,
-            l.utm_campaign,
-            l.utm_content,
-            l.utm_term,
+            COALESCE(NULLIF(v.utm_source, ''), l.utm_source) AS utm_source,
+            COALESCE(NULLIF(v.utm_medium, ''), l.utm_medium) AS utm_medium,
+            COALESCE(NULLIF(v.utm_campaign, ''), l.utm_campaign) AS utm_campaign,
+            COALESCE(NULLIF(v.utm_content, ''), l.utm_content) AS utm_content,
+            COALESCE(NULLIF(v.utm_term, ''), l.utm_term) AS utm_term,
             l.ym_client_id,
             l.yclid
          FROM visitors v

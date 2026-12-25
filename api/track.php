@@ -67,6 +67,12 @@ try {
         'hit_offer' => !empty($data['hit_offer']) && $data['hit_offer'] !== '0',
         'hit_privacy' => !empty($data['hit_privacy']) && $data['hit_privacy'] !== '0',
         'hit_consent' => !empty($data['hit_consent']) && $data['hit_consent'] !== '0',
+        'utm_source' => (string) ($data['utm_source'] ?? ''),
+        'utm_medium' => (string) ($data['utm_medium'] ?? ''),
+        'utm_campaign' => (string) ($data['utm_campaign'] ?? ''),
+        'utm_content' => (string) ($data['utm_content'] ?? ''),
+        'utm_term' => (string) ($data['utm_term'] ?? ''),
+        'referrer' => (string) ($data['referrer'] ?? ''),
     ]);
     if (!$saved) {
         http_response_code(400);

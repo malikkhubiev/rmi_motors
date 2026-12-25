@@ -1,6 +1,99 @@
 /** Уникальные визиты RMI: cookie + localStorage → /api/track.php
  *  Включается только после согласия на аналитику (RmiConsent). */
 (function rmiTraffic() {
+  const ATTR_KEY = "rmi_attr";
+  const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+
+  function clip(value, max) {
+    return String(value || "").trim().slice(0, max || 255);
+  }
+
+  function parseAttr(raw) {
+    try {
+      if (!raw) return {};
+      const data = JSON.parse(raw);
+      return data && typeof data === "object" ? data : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function readStoredAttr() {
+    let local = {};
+    let session = {};
+    try {
+      local = parseAttr(localStorage.getItem(ATTR_KEY));
+    } catch {}
+    try {
+      session = parseAttr(sessionStorage.getItem("rmi_utm"));
+    } catch {}
+    return Object.assign({}, session, local);
+  }
+
+  function writeStoredAttr(attr) {
+    try {
+      localStorage.setItem(ATTR_KEY, JSON.stringify(attr));
+    } catch {}
+    try {
+      const utm = {};
+      UTM_KEYS.forEach(function (key) {
+        if (attr[key]) utm[key] = attr[key];
+      });
+      if (Object.keys(utm).length) {
+        sessionStorage.setItem("rmi_utm", JSON.stringify(utm));
+      }
+    } catch {}
+  }
+
+  function isExternalReferrer(ref) {
+    try {
+      const url = new URL(ref);
+      return !!url.host && url.host !== location.host;
+    } catch {
+      return false;
+    }
+  }
+
+  function persistAttribution() {
+    const stored = readStoredAttr();
+    const next = Object.assign({}, stored);
+    let changed = false;
+    try {
+      const params = new URLSearchParams(location.search);
+      UTM_KEYS.forEach(function (key) {
+        const value = clip(params.get(key) || "");
+        if (!value) return;
+        if (next[key] !== value) {
+          next[key] = value;
+          changed = true;
+        }
+      });
+    } catch {}
+    try {
+      const ref = clip(document.referrer || "", 255);
+      if (ref && isExternalReferrer(ref) && !next.referrer) {
+        next.referrer = ref;
+        changed = true;
+      }
+    } catch {}
+    if (changed || next.utm_source || next.referrer) {
+      writeStoredAttr(next);
+    }
+    return next;
+  }
+
+  persistAttribution();
+
+  function currentAttribution() {
+    const attr = persistAttribution();
+    const payload = {};
+    UTM_KEYS.forEach(function (key) {
+      if (attr[key]) payload[key] = clip(attr[key]);
+    });
+    if (attr.referrer) payload.referrer = clip(attr.referrer, 255);
+    return payload;
+  }
+
   function startTraffic() {
     const COOKIE = "rmi_vid";
     const LS_VID = "rmi_vid";
@@ -92,6 +185,7 @@
           dwell_sec: String(sec),
           landing: PAGE_LANDING,
         },
+        currentAttribution(),
         extra || {}
       );
       if (PAGE_HIT_LANDINGS[PAGE_LANDING]) {
