@@ -1,3 +1,3 @@
 <?php
-header('Location: /leads.php', true, 302);
+header('Location: /traffic.php', true, 302);
 exit;

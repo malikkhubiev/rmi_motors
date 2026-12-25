@@ -8,6 +8,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     json_response(['ok' => false, 'error' => 'Метод не поддерживается'], 405);
 }
 
+json_response(['ok' => false, 'error' => 'Заявки с сайта больше не принимаются'], 410);
+
 $body = read_json_body();
 if ($body === []) {
     $body = $_POST;

@@ -7,7 +7,6 @@ require_once __DIR__ . '/visitors.php';
 function admin_nav_items(): array
 {
     return [
-        'leads.php' => 'Заявки',
         'traffic.php' => 'Трафик',
     ];
 }
@@ -166,25 +165,9 @@ function admin_export_csv(): void
         'scroll_uslugi_at',
         'scroll_preimushestva_at',
         'scroll_zapisatsya_at',
-        'touched_form',
-        'form_view_at',
-        'form_focus_at',
-        'form_start_at',
-        'form_validation_error_at',
-        'form_submit_click_at',
-        'form_submit_success_at',
-        'form_submit_error_at',
         'clicked_phone',
-        'left_lead',
         'device_type',
         'country',
-        'lead_id',
-        'lead_at',
-        'name',
-        'phone',
-        'status',
-        'paid',
-        'paid_at',
         'utm_source',
         'utm_medium',
         'utm_campaign',
@@ -194,8 +177,6 @@ function admin_export_csv(): void
         'yclid',
     ], ';');
     foreach ($rows as $r) {
-        $paid = (($r['lead_status'] ?? '') === 'paid') ? 1 : 0;
-        $paidAt = (int) ($r['paid_at'] ?? 0);
         fputcsv($out, [
             $r['visitor_key'] ?? '',
             $r['first_seen'] ?? '',
@@ -209,25 +190,9 @@ function admin_export_csv(): void
             $r['scroll_uslugi_at'] ?? '',
             $r['scroll_preimushestva_at'] ?? '',
             $r['scroll_zapisatsya_at'] ?? '',
-            (int) ($r['touched_form'] ?? 0),
-            $r['form_view_at'] ?? '',
-            $r['form_focus_at'] ?? '',
-            $r['form_start_at'] ?? '',
-            $r['form_validation_error_at'] ?? '',
-            $r['form_submit_click_at'] ?? '',
-            $r['form_submit_success_at'] ?? '',
-            $r['form_submit_error_at'] ?? '',
             (int) ($r['clicked_phone'] ?? 0),
-            (int) ($r['left_lead'] ?? 0),
             $r['device_type'] ?? '',
             $r['country'] ?? '',
-            $r['lead_id'] ?? '',
-            $r['lead_at'] ?? '',
-            $r['lead_name'] ?? '',
-            $r['lead_phone'] ?? '',
-            $r['lead_status'] ?? '',
-            $paid,
-            $paidAt > 0 ? date('Y-m-d H:i:s', $paidAt) : '',
             $r['utm_source'] ?? '',
             $r['utm_medium'] ?? '',
             $r['utm_campaign'] ?? '',
@@ -242,7 +207,7 @@ function admin_export_csv(): void
 }
 
 /**
- * Верхняя панель: RMI | Заявки / Трафик | CSV + Очистить БД + Выйти
+ * Верхняя панель: RMI | Трафик | CSV + Очистить БД + Выйти
  */
 function admin_render_shell_start(string $activePage, string $subtitle, string $csrf): void
 {
@@ -285,7 +250,7 @@ function admin_render_export_modal(string $activePage, array $exportBounds): voi
   <div class="modal-backdrop" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-title">
     <div class="modal">
       <h3 id="export-title">Скачать CSV</h3>
-      <p>Одна строка на человека: скроллы, страницы, заявка, оплата, UTM. Диапазон — по дате первого визита.</p>
+      <p>Одна строка на человека: скроллы, страницы, клик по номеру, UTM. Диапазон — по дате первого визита.</p>
       <form method="get" action="<?= $h($activePage) ?>" id="export-form">
         <input type="hidden" name="export" value="csv">
         <div class="export-fields">

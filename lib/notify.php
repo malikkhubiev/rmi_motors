@@ -10,7 +10,7 @@ function notify_new_lead(array $lead): bool
     $cfg = app_config();
     $product = (string) (($cfg['product']['title'] ?? '') ?: 'RMI Motors');
     $siteUrl = rtrim((string) ($cfg['site_url'] ?? 'https://rmi.malik-khubiev.ru'), '/');
-    $adminUrl = $siteUrl . '/leads.php';
+    $adminUrl = $siteUrl . '/traffic.php';
 
     $name = trim((string) ($lead['name'] ?? ''));
     $phone = trim((string) ($lead['phone'] ?? ''));
@@ -34,7 +34,7 @@ function notify_new_lead(array $lead): bool
         . "Дата: {$dateStr}\n"
         . "Время: {$timeStr}";
 
-    return notify_max_push($text, $adminUrl, 'Открыть заявки');
+    return notify_max_push($text, $adminUrl, 'Открыть трафик');
 }
 
 /**
@@ -88,6 +88,8 @@ function notify_phone_click(string $place = '', array $ctx = []): bool
         'hero' => 'первый экран',
         'bottom' => 'блок записи',
         'alert' => 'модалка',
+        'whatsapp' => 'WhatsApp',
+        'telegram' => 'Telegram',
     ];
     $placeKey = preg_replace('/[^a-z_]/', '', strtolower($place)) ?: '';
     $placeText = $placeLabels[$placeKey] ?? ($placeKey !== '' ? $placeKey : '');
@@ -96,8 +98,9 @@ function notify_phone_click(string $place = '', array $ctx = []): bool
     $ctxLine = client_context_label($ctx);
 
     [$dateStr, $timeStr] = notify_now_parts();
-    $text = "Кликнул по телефону — {$product}\n"
-        . ($placeText !== '' ? "Где: {$placeText}\n" : '')
+    $isMessenger = $placeKey === 'whatsapp' || $placeKey === 'telegram';
+    $text = ($isMessenger ? "Написал в {$placeText}" : 'Кликнул по телефону') . " — {$product}\n"
+        . (!$isMessenger && $placeText !== '' ? "Где: {$placeText}\n" : '')
         . ($ctxLine !== '' ? "Устройство: {$ctxLine}\n" : '')
         . "Дата: {$dateStr}\n"
         . "Время: {$timeStr}";

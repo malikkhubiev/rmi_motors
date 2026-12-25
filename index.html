@@ -484,7 +484,7 @@
             display: grid;
             grid-template-columns: minmax(0, 1.15fr) minmax(220px, 0.85fr);
             gap: 28px 36px;
-            align-items: start;
+            align-items: center;
         }
 
         .cta-side {
@@ -501,123 +501,89 @@
             margin-bottom: 18px;
         }
 
-        .lead-block {
-            width: 100%;
-            max-width: 520px;
+        .cta-contact {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 22px;
+            min-width: 0;
         }
 
-        .lead-form-label {
-            margin: 22px 0 14px;
-            font-size: 0.82rem;
+        .cta-phone {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .cta-phone__label {
+            font-size: 0.74rem;
             letter-spacing: 0.16em;
             text-transform: uppercase;
             font-weight: 700;
-            color: rgba(255, 255, 255, 0.78);
+            color: rgba(255, 255, 255, 0.62);
         }
 
-        .lead-form {
-            width: 100%;
-            text-align: left;
-        }
-
-        .lead-form__row {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-bottom: 12px;
-        }
-
-        .lead-form label {
-            font-size: 0.82rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            font-weight: 600;
-            color: #fff;
-        }
-
-        .lead-form input[type="text"],
-        .lead-form input[type="tel"] {
-            width: 100%;
-            border: 1.5px solid rgba(255, 255, 255, 0.22);
-            background: #161616;
-            color: #fff;
-            padding: 15px 16px;
-            font-size: 1.05rem;
-            font-family: inherit;
-            outline: none;
-            border-radius: 14px;
-        }
-
-        .lead-form input[type="text"]:focus,
-        .lead-form input[type="tel"]:focus {
-            border-color: #fff;
-        }
-
-        .lead-form__hp {
-            position: absolute;
-            left: -9999px;
-            opacity: 0;
-            height: 0;
-            width: 0;
-            overflow: hidden;
-        }
-
-        .lead-form__submit {
-            width: 100%;
-            margin-top: 8px;
-            border: 0;
-            background: #fff;
-            color: #000;
-            padding: 16px 20px;
-            font-size: 1.05rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
+        .cta-phone__num {
             font-family: Widock, TikTokSans, sans-serif;
-            cursor: pointer;
-            border-radius: 999px;
-            transition: transform 0.15s ease, background 0.2s ease;
+            font-size: clamp(1.85rem, 4.2vw, 2.55rem);
+            font-weight: 600;
+            letter-spacing: -0.03em;
+            line-height: 1;
         }
 
-        .lead-form__submit:hover { background: #f2f2f2; }
-        .lead-form__submit:active { transform: scale(0.98); }
-        .lead-form__submit:disabled {
-            opacity: 0.6;
-            cursor: wait;
+        .cta-phone:hover .cta-phone__num,
+        .cta-phone:focus-visible .cta-phone__num {
+            opacity: 0.72;
         }
 
-        .lead-form__msg {
-            margin-top: 12px;
-            font-size: 0.95rem;
-            line-height: 1.4;
-            min-height: 1.2em;
-        }
-
-        .lead-form__msg.ok { color: #9fdfb4; }
-        .lead-form__msg.err { color: #ffb4b4; }
-
-        .lead-check {
+        .cta-messengers {
             display: flex;
-            align-items: flex-start;
+            flex-wrap: wrap;
             gap: 10px;
-            margin: 8px 0 14px;
-            font-size: 0.86rem;
-            line-height: 1.45;
-            letter-spacing: 0;
-            text-transform: none;
-            font-weight: 400;
-            color: rgba(255, 255, 255, 0.88);
+            width: 100%;
         }
 
-        .lead-check input[type="checkbox"] {
-            margin-top: 3px;
-            width: 18px;
-            height: 18px;
+        .msg-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex: 1 1 168px;
+            min-height: 54px;
+            padding: 0 18px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.01em;
+            transition: transform 0.15s ease, filter 0.2s ease;
+        }
+
+        .msg-btn svg {
+            width: 22px;
+            height: 22px;
             flex: 0 0 auto;
-            accent-color: #fff;
         }
 
-        .lead-check a { color: inherit; text-decoration: underline; }
+        .msg-btn:hover,
+        .msg-btn:focus-visible {
+            filter: brightness(1.06);
+        }
+
+        .msg-btn:active { transform: scale(0.98); }
+
+        .msg-btn--wa {
+            background: #25d366;
+            color: #05210f;
+        }
+
+        .msg-btn--tg {
+            background: #2aabee;
+            color: #041820;
+        }
 
         .cta-meta {
             display: grid;
@@ -682,20 +648,6 @@
 
         .footer-note a { color: inherit; text-decoration: underline; }
 
-        .cta-black .lead-call__label {
-            color: rgba(255, 255, 255, 0.72);
-            margin-bottom: 10px;
-        }
-
-        .cta-black .lead-call__phone {
-            background: #fff;
-            color: #111;
-        }
-
-        .cta-black .lead-call__phone:hover,
-        .cta-black .lead-call__phone:focus-visible {
-            background: #ececec;
-        }
 
         .rmi-alert {
             position: fixed;
@@ -804,6 +756,7 @@
                 border-radius: 24px;
                 grid-template-columns: 1fr;
             }
+            .msg-btn { flex-basis: 100%; }
             .page { padding-bottom: 48px; }
         }
 
@@ -906,7 +859,7 @@
                     </svg>
                 </div>
                 <div class="benefit-title">Экономия нервов<br>и времени</div>
-                <div class="benefit-desc">Не тратишь время и бензин на «полировка-электрик-химчистка».<br>Все обговоренные работы выполняем в одном месте.</div>
+                <div class="benefit-desc">Не тратишь время и бензин на поездки по мастерам.<br>Все работы выполняем в одном месте.</div>
             </div>
             <div class="benefit-card">
                 <div class="benefit-icon" aria-hidden="true">
@@ -921,104 +874,26 @@
                     </svg>
                 </div>
                 <div class="benefit-title">Эффект обслуженного <br>авто</div>
-                <div class="benefit-desc">Покупатель чувствует, что машиной ухаживали. <br> Покупатель видит порядок и проникается доверием.</div>
-            </div>
-        </div>
-
-        <div id="uslugi" class="section-banner">
-            <div class="section-banner__title">Основные услуги</div>
-        </div>
-
-        <div class="services-panel">
-            <div class="service-category">
-                <div class="service-icon" aria-hidden="true">
-                    <svg viewBox="0 0 64 64" fill="none"
-                         xmlns="http://www.w3.org/2000/svg">
-                        <path d="M39 10C45 7 52 10 54 16L44 26L38 20L28 30L34 36L44 26L54 36L34 56L24 46L34 36"
-                              stroke="currentColor" stroke-width="2.5"
-                              stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M24 46L14 56"
-                              stroke="currentColor" stroke-width="2.5"
-                              stroke-linecap="round"/>
-                        <path d="M10 12L20 22M20 12L10 22"
-                              stroke="currentColor" stroke-width="2.5"
-                              stroke-linecap="round"/>
-                    </svg>
-                </div>
-                <h3>Мелкий ремонт</h3>
-            </div>
-            <div class="service-category">
-                <div class="service-icon" aria-hidden="true">
-                    <svg viewBox="0 0 64 64" fill="none"
-                         xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 40L16 25C17 21 20 18 25 18H39C44 18 47 21 48 25L52 40V48H12V40Z"
-                              stroke="currentColor" stroke-width="2.5"
-                              stroke-linejoin="round"/>
-                        <path d="M17 36H47M20 26H44"
-                              stroke="currentColor" stroke-width="2.5"
-                              stroke-linecap="round"/>
-                        <path d="M12 40H7V45H12M52 40H57V45H52"
-                              stroke="currentColor" stroke-width="2.5"
-                              stroke-linejoin="round"/>
-                        <circle cx="20" cy="43" r="2" fill="currentColor"/>
-                        <circle cx="44" cy="43" r="2" fill="currentColor"/>
-                        <path d="M27 11L31 15L39 7"
-                              stroke="currentColor" stroke-width="2.5"
-                              stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </div>
-                <h3>Полировка фар</h3>
-            </div>
-            <div class="service-category">
-                <div class="service-icon" aria-hidden="true">
-                    <svg viewBox="0 0 64 64" fill="none"
-                         xmlns="http://www.w3.org/2000/svg">
-                        <path d="M7 36L14 24C17 19 23 16 31 16H43L56 27V39H7V36Z"
-                              stroke="currentColor" stroke-width="2.5"
-                              stroke-linejoin="round"/>
-                        <path d="M17 35L23 25H42L51 35H17Z"
-                              stroke="currentColor" stroke-width="2.5"
-                              stroke-linejoin="round"/>
-                        <path d="M31 7V12M44 11L41 16M53 20L48 22"
-                              stroke="currentColor" stroke-width="2.5"
-                              stroke-linecap="round"/>
-                        <path d="M10 45H54"
-                              stroke="currentColor" stroke-width="2.5"
-                              stroke-linecap="round"/>
-                    </svg>
-                </div>
-                <h3>Удаление сколов</h3>
+                <div class="benefit-desc">Покупатель чувствует, что за машиной ухаживали. <br> Покупатель видит порядок и проникается доверием.</div>
             </div>
         </div>
 
         <div id="zapisatsya" class="cta-black">
-            <div>
+            <div class="cta-contact">
                 <div class="company-name-large">RMI Motors</div>
-                <div class="lead-block lead-block--dark">
-                    <div class="lead-call">
-                        <div class="lead-call__label">Позвони по номеру</div>
-                        <a class="lead-call__phone" href="tel:+79283880885" data-phone-click data-phone-place="bottom">+7 928 388-08-85</a>
-                    </div>
-                    <div class="lead-form-label">Оставь заявку</div>
-                    <form class="lead-form lead-form--dark" data-lead-form novalidate>
-                        <div class="lead-form__hp" aria-hidden="true">
-                            <label>Leave blank<input type="text" name="rmi_hp_token" tabindex="-1" autocomplete="off" value=""></label>
-                        </div>
-                        <div class="lead-form__row">
-                            <label for="lead-name-bottom">Имя</label>
-                            <input id="lead-name-bottom" type="text" name="name" autocomplete="name" required maxlength="150" placeholder="Ахмад">
-                        </div>
-                        <div class="lead-form__row">
-                            <label for="lead-phone-bottom">Телефон</label>
-                            <input id="lead-phone-bottom" type="tel" name="phone" autocomplete="tel" inputmode="tel" required placeholder="+7 9XX XXX-XX-XX">
-                        </div>
-                        <label class="lead-check">
-                            <input type="checkbox" name="consent_pd" value="1" required>
-                            <span>Даю <a href="./consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a>, принимаю <a href="./privacy.html" target="_blank" rel="noopener">политику</a> и <a href="./offer.html" target="_blank" rel="noopener">оферту</a></span>
-                        </label>
-                        <button class="lead-form__submit" type="submit">Оставить заявку</button>
-                        <div class="lead-form__msg" aria-live="polite"></div>
-                    </form>
+                <a class="cta-phone" href="tel:+79283880885" data-phone-click data-phone-place="bottom">
+                    <span class="cta-phone__label">Номер мастера</span>
+                    <span class="cta-phone__num">+7 928 388-08-85</span>
+                </a>
+                <div class="cta-messengers">
+                    <a class="msg-btn msg-btn--wa" href="https://wa.me/79283880885" target="_blank" rel="noopener noreferrer" data-phone-click data-phone-place="whatsapp">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.04 2C6.58 2 2.15 6.4 2.15 11.83c0 1.74.46 3.44 1.34 4.94L2 22l5.39-1.41a10 10 0 0 0 4.65 1.18h.01c5.46 0 9.89-4.4 9.89-9.83C21.94 6.4 17.5 2 12.04 2zm5.76 13.92c-.24.68-1.4 1.25-1.94 1.33-.5.08-1.12.11-1.81-.11-.42-.14-.95-.31-1.64-.61-2.88-1.25-4.76-4.15-4.9-4.34-.14-.2-1.16-1.54-1.16-2.94 0-1.4.73-2.09 1-2.37.24-.26.64-.38.86-.38.21 0 .43 0 .62.01.2.01.46-.07.72.55.27.64.9 2.2.98 2.36.08.16.13.35.03.56-.1.21-.16.34-.31.52-.16.18-.33.4-.47.54-.16.15-.32.32-.14.62.18.3.81 1.33 1.74 2.16 1.2 1.06 2.2 1.39 2.52 1.55.32.15.5.13.69-.08.18-.21.78-.9.99-1.21.21-.31.42-.26.7-.15.28.1 1.79.84 2.1.99.3.16.5.23.58.36.07.13.07.76-.17 1.44z"/></svg>
+                        WhatsApp
+                    </a>
+                    <a class="msg-btn msg-btn--tg" href="https://t.me/+79283880885" target="_blank" rel="noopener noreferrer" data-phone-click data-phone-place="telegram">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M21.15 3.35 2.7 10.48c-1.26.5-1.25 1.2-.23 1.51l4.74 1.48 11-6.94c.52-.32 1-.15.61.21l-8.9 8.04-.34 5.1c.5 0 .72-.23.99-.5l2.39-2.31 4.97 3.67c.92.51 1.58.25 1.81-.85l3.27-15.42c.33-1.34-.51-1.95-1.86-1.52z"/></svg>
+                        Telegram
+                    </a>
                 </div>
             </div>
             <div class="cta-side">
@@ -1040,7 +915,7 @@
         </div>
 
         <div class="footer-note">
-            RMI Motors · ИП Хубиев М. М. · запись 24/7 · заявки онлайн
+            RMI Motors · ИП Хубиев М. М. · звоните и пишите
             <br><span><a href="./offer.html">Оферта</a> · <a href="./privacy.html">Персональные данные</a> · <a href="./consent.html">Согласие</a></span>
             <br><span>© 2026 · +7 928 388-08-85 · Черкесск, территория ГСК Восток-5, 672</span>
         </div>
@@ -1070,8 +945,6 @@
 
             const MASTER_PHONE_DISPLAY = '8 928 388-08-85';
             const MASTER_PHONE_TEL = 'tel:+79283880885';
-            const ALERT_FORM_IDLE =
-                'Если не хочешь оставлять заявку — можешь просто позвонить и рассказать, что тебя интересует.\nМастер проконсультирует по твоей задаче и назначит время встречи.';
             const ALERT_DWELL_60 =
                 'Чтобы не тратить время на чтение, можешь просто позвонить мастеру.\nЗа пару минут получишь ответы на вопросы и договоришься с мастером по времени.';
 
@@ -1127,46 +1000,6 @@
                 if (e.key === 'Escape') closeRmiAlert();
             });
 
-            // Form focused/clicked, but no typing within 10s
-            (function formIdleNudge() {
-                const KEY = 'rmi_alert_form_idle';
-                let idleTimer = null;
-                let armed = false;
-                let typingStarted = false;
-
-                function clearIdle() {
-                    if (idleTimer) {
-                        window.clearTimeout(idleTimer);
-                        idleTimer = null;
-                    }
-                }
-                function armIdle() {
-                    if (typingStarted || sessionShown(KEY) || armed) return;
-                    armed = true;
-                    clearIdle();
-                    idleTimer = window.setTimeout(function () {
-                        idleTimer = null;
-                        if (typingStarted || sessionShown(KEY)) return;
-                        showRmiAlert(KEY, ALERT_FORM_IDLE);
-                    }, 10000);
-                }
-                function onTyped() {
-                    typingStarted = true;
-                    clearIdle();
-                }
-
-                document.querySelectorAll('[data-lead-form]').forEach(function (form) {
-                    form.addEventListener('pointerdown', armIdle, { passive: true });
-                    form.addEventListener('focusin', armIdle);
-                    form.querySelectorAll('input[name="name"], input[name="phone"]').forEach(function (input) {
-                        input.addEventListener('input', onTyped);
-                        input.addEventListener('change', function () {
-                            if ((input.value || '').trim()) onTyped();
-                        });
-                    });
-                });
-            })();
-
             // Spent 60+ seconds on the page
             (function dwellNudge() {
                 const KEY = 'rmi_alert_dwell_60';
@@ -1197,136 +1030,6 @@
                 });
                 window.setInterval(maybeFire, 1000);
             })();
-
-            function setMsg(form, text, type) {
-                const msg = form.querySelector('.lead-form__msg');
-                if (!msg) return;
-                msg.textContent = text || '';
-                msg.className = 'lead-form__msg' + (type ? ' ' + type : '');
-            }
-
-            function trackFormEvent(type) {
-                const KEY = 'rmi_form_evt_' + type;
-                try {
-                    if (sessionStorage.getItem(KEY) === '1') return;
-                    sessionStorage.setItem(KEY, '1');
-                } catch (e) {}
-                let visitorKey = '';
-                try { visitorKey = localStorage.getItem('rmi_vid') || ''; } catch (e) {}
-                const payload = JSON.stringify({
-                    event: type,
-                    visitor_key: visitorKey
-                });
-                try {
-                    if (navigator.sendBeacon) {
-                        const blob = new Blob([payload], { type: 'application/json' });
-                        if (navigator.sendBeacon('api/form_event.php', blob)) return;
-                    }
-                } catch (e) {}
-                try {
-                    fetch('api/form_event.php', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: payload,
-                        keepalive: true,
-                        credentials: 'same-origin'
-                    }).catch(function () {});
-                } catch (e) {}
-            }
-
-            (function bindFormFunnel() {
-                const form = document.querySelector('[data-lead-form]');
-                if (!form) return;
-                if ('IntersectionObserver' in window) {
-                    const io = new IntersectionObserver(function (entries) {
-                        entries.forEach(function (entry) {
-                            if (!entry.isIntersecting) return;
-                            trackFormEvent('form_view');
-                            io.disconnect();
-                        });
-                    }, { threshold: 0.35 });
-                    io.observe(form);
-                } else {
-                    trackFormEvent('form_view');
-                }
-                form.addEventListener('focusin', function (e) {
-                    const t = e.target;
-                    if (!t || t.name === 'rmi_hp_token') return;
-                    trackFormEvent('form_focus');
-                });
-                form.querySelectorAll('input[name="name"], input[name="phone"]').forEach(function (input) {
-                    input.addEventListener('input', function () {
-                        if ((input.value || '').trim()) trackFormEvent('form_start');
-                    });
-                });
-            })();
-
-            document.querySelectorAll('[data-lead-form]').forEach(function (form) {
-                form.addEventListener('submit', async function (event) {
-                    event.preventDefault();
-                    trackFormEvent('form_submit_click');
-                    const submit = form.querySelector('.lead-form__submit');
-                    const name = (form.querySelector('[name="name"]') || {}).value || '';
-                    const phone = (form.querySelector('[name="phone"]') || {}).value || '';
-                    const honeypot = (form.querySelector('[name="rmi_hp_token"]') || {}).value || '';
-                    const consentBox = form.querySelector('[name="consent_pd"]');
-                    const attribution = (window.rmiAttribution && window.rmiAttribution.getPayload)
-                        ? window.rmiAttribution.getPayload()
-                        : { utm: {}, yclid: '', ym_client_id: '' };
-                    const analyticsOk = !!(window.RmiConsent && window.RmiConsent.hasAnalytics && window.RmiConsent.hasAnalytics());
-                    let visitorKey = '';
-                    try { visitorKey = localStorage.getItem('rmi_vid') || ''; } catch (e) {}
-                    let timezone = '';
-                    try { timezone = (Intl.DateTimeFormat().resolvedOptions().timeZone) || ''; } catch (e) {}
-
-                    setMsg(form, '');
-                    if (!consentBox || !consentBox.checked) {
-                        trackFormEvent('form_validation_error');
-                        setMsg(form, 'Отметьте согласие на обработку персональных данных', 'err');
-                        return;
-                    }
-                    if (submit) submit.disabled = true;
-
-                    try {
-                        const response = await fetch('api/submit.php', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                name: name.trim(),
-                                phone: phone.trim(),
-                                rmi_hp_token: honeypot,
-                                consent_pd: true,
-                                consent_pd_at: new Date().toISOString(),
-                                consent_version: '2026-12-07',
-                                analytics_consent: analyticsOk,
-                                visitor_key: visitorKey,
-                                client: { timezone: timezone },
-                                utm: attribution.utm || {},
-                                yclid: attribution.yclid || '',
-                                ym_client_id: attribution.ym_client_id || ''
-                            })
-                        });
-                        const data = await response.json().catch(function () { return {}; });
-                        if (!response.ok || !data.ok) {
-                            if (response.status === 422) {
-                                trackFormEvent('form_validation_error');
-                            } else {
-                                trackFormEvent('form_submit_error');
-                            }
-                            setMsg(form, (data && data.error) || 'Не удалось отправить заявку', 'err');
-                            return;
-                        }
-                        trackFormEvent('form_submit_success');
-                        form.reset();
-                        setMsg(form, 'Заявка принята. Мы перезвоним.', 'ok');
-                    } catch (e) {
-                        trackFormEvent('form_submit_error');
-                        setMsg(form, 'Нет связи с сервером. Попробуйте ещё раз.', 'err');
-                    } finally {
-                        if (submit) submit.disabled = false;
-                    }
-                });
-            });
 
             function signalPhoneClick(place) {
                 let visitorKey = '';

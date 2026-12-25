@@ -313,22 +313,10 @@ function traffic_seg_active($cur, $want): bool
     <p class="funnel-row-title">Срезы ЦА</p>
     <div class="seg">
         <div class="seg-row">
-            <span class="seg-label">Форма</span>
-            <a class="<?= traffic_seg_active($segment['form'], null) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'form', null)) ?>">Все</a>
-            <a class="<?= traffic_seg_active($segment['form'], 1) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'form', 1)) ?>">Кликнули</a>
-            <a class="<?= traffic_seg_active($segment['form'], 0) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'form', 0)) ?>">Не кликнули</a>
-        </div>
-        <div class="seg-row">
             <span class="seg-label">Номер</span>
             <a class="<?= traffic_seg_active($segment['phone'], null) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'phone', null)) ?>">Все</a>
             <a class="<?= traffic_seg_active($segment['phone'], 1) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'phone', 1)) ?>">Кликнули</a>
             <a class="<?= traffic_seg_active($segment['phone'], 0) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'phone', 0)) ?>">Не кликнули</a>
-        </div>
-        <div class="seg-row">
-            <span class="seg-label">Заявка</span>
-            <a class="<?= traffic_seg_active($segment['lead'], null) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'lead', null)) ?>">Все</a>
-            <a class="<?= traffic_seg_active($segment['lead'], 1) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'lead', 1)) ?>">Оставили</a>
-            <a class="<?= traffic_seg_active($segment['lead'], 0) ? 'is-on' : '' ?>" href="<?= h(traffic_seg_url($segment, 'lead', 0)) ?>">Не оставили</a>
         </div>
         <div class="seg-row">
             <span class="seg-label">Устройство</span>
@@ -364,43 +352,11 @@ function traffic_seg_active($cur, $want): bool
         </div>
         <div class="card">
             <div class="n"><?= (int) $traffic['scroll_zapisatsya'] ?></div>
-            <div class="l">Записаться · <?= h((string) $traffic['scroll_zapisatsya_pct']) ?>%</div>
-        </div>
-        <div class="card">
-            <div class="n"><?= (int) $traffic['form_view'] ?></div>
-            <div class="l">form_view · <?= h((string) $traffic['form_view_pct']) ?>%</div>
-        </div>
-        <div class="card">
-            <div class="n"><?= (int) $traffic['form_focus'] ?></div>
-            <div class="l">form_focus · <?= h((string) $traffic['form_focus_pct']) ?>%</div>
-        </div>
-        <div class="card">
-            <div class="n"><?= (int) $traffic['form_start'] ?></div>
-            <div class="l">form_start · <?= h((string) $traffic['form_start_pct']) ?>%</div>
-        </div>
-        <div class="card">
-            <div class="n"><?= (int) $traffic['form_validation_error'] ?></div>
-            <div class="l">form_validation_error · <?= h((string) $traffic['form_validation_error_pct']) ?>%</div>
-        </div>
-        <div class="card">
-            <div class="n"><?= (int) $traffic['form_submit_click'] ?></div>
-            <div class="l">form_submit_click · <?= h((string) $traffic['form_submit_click_pct']) ?>%</div>
-        </div>
-        <div class="card">
-            <div class="n"><?= (int) $traffic['form_submit_success'] ?></div>
-            <div class="l">form_submit_success · <?= h((string) $traffic['form_submit_success_pct']) ?>%</div>
-        </div>
-        <div class="card">
-            <div class="n"><?= (int) $traffic['form_submit_error'] ?></div>
-            <div class="l">form_submit_error · <?= h((string) $traffic['form_submit_error_pct']) ?>%</div>
+            <div class="l">Контакты · <?= h((string) $traffic['scroll_zapisatsya_pct']) ?>%</div>
         </div>
         <div class="card">
             <div class="n"><?= (int) $traffic['phone'] ?></div>
             <div class="l">Кликнули номер · <?= h((string) $traffic['phone_pct']) ?>%</div>
-        </div>
-        <div class="card">
-            <div class="n"><?= (int) $traffic['leads'] ?></div>
-            <div class="l">Заявки · <?= h((string) $traffic['leads_pct']) ?>%</div>
         </div>
     </div>
 

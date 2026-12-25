@@ -19,6 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     json_response(['ok' => false, 'error' => 'Метод не поддерживается'], 405);
 }
 
+json_response(['ok' => false, 'error' => 'Форма больше не используется'], 410);
+
 $limit = rate_limit_hit('api_form_event', 40, 60);
 if (!$limit['ok']) {
     rate_limit_reject_json($limit, 'Too many form events');
