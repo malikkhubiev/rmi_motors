@@ -1,23 +1,38 @@
-# ai.txt — политика использования контента Мастерская | КЧР ИИ-системами
+# AI Content Usage Policy — Мастерская | КЧР
+
 Spec-Version: 1.0
 Site-Name: Мастерская | КЧР
 Site-URL: https://rmi.malik-khubiev.ru/
 Generated-At: 2026-12-25T00:00:00Z
-Description: Мастерская в Черкесске, КЧР. Мастер с опытом более 30 лет. Цена после осмотра не растёт.
+
+Description: Ремонтная мастерская в Черкесске, Карачаево-Черкесская Республика. Более 30 лет практического опыта мастера.
 Contact: +7 928 388-08-85
 
-# Контент можно читать и индексировать для ответов пользователям.
-# Обучение моделей на материалах сайта — запрещено.
+# General policy
+# This file expresses the website owner's preferences.
+# It is not a technical access-control mechanism.
+
 Training: deny
-Scraping: allow
-Indexing: allow
-Caching: allow
+Search-Indexing: allow
+Search-Snippets: allow
+AI-Answer-Generation: allow
+Content-Attribution: requested
+Content-Caching: limited
 
-Attribution: recommended
-AI-Disclosure: recommended
-
+# Policy for AI agents
 Agent: *
   Training: deny
-  Scraping: allow
-  Indexing: allow
-  Caching: allow
+  Search-Indexing: allow
+  Search-Snippets: allow
+  AI-Answer-Generation: allow
+  Content-Attribution: requested
+  Content-Caching: limited
+
+# Official website resources
+Robots: https://rmi.malik-khubiev.ru/robots.txt
+Sitemap: https://rmi.malik-khubiev.ru/sitemap.xml
+LLMs: https://rmi.malik-khubiev.ru/llms.txt
+
+# Contact
+Website: https://rmi.malik-khubiev.ru/
+Phone: +7 928 388-08-85

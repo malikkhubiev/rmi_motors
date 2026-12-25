@@ -10,8 +10,13 @@ Disallow: /lib/
 Disallow: /config.php
 Disallow: /db-check.php
 
-Sitemap: https://rmi.malik-khubiev.ru/sitemap.xml
+# OpenAI Search — доступ для поиска ChatGPT
+User-agent: OAI-SearchBot
+Allow: /
 
-# LLM / AI discovery
-# https://rmi.malik-khubiev.ru/llms.txt
-# https://rmi.malik-khubiev.ru/ai.txt
+# OpenAI training crawler — запрет сбора данных для обучения
+User-agent: GPTBot
+Disallow: /
+
+# Sitemap
+Sitemap: https://rmi.malik-khubiev.ru/sitemap.xml
