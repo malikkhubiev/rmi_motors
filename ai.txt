@@ -3,10 +3,12 @@
 Spec-Version: 1.0
 Site-Name: Мастерская | КЧР
 Site-URL: https://rmi.malik-khubiev.ru/
-Generated-At: 2026-12-25T00:00:00Z
+Generated-At: 2026-12-28T00:00:00Z
 
-Description: Ремонтная мастерская в Черкесске, Карачаево-Черкесская Республика. Более 30 лет практического опыта мастера.
+Description: Мастерская в Черкесске, Карачаево-Черкесская Республика. Ремонт авто и бытовой техники. Мастер с опытом более 30 лет. Сначала осмотр, потом цена. Цена после осмотра не растёт.
 Contact: +7 928 388-08-85
+Address: г. Черкесск, территория ГСК Восток-5, 672
+Hours: ежедневно 10:00–21:00, пятница — выходной
 
 # General policy
 # This file expresses the website owner's preferences.
@@ -32,7 +34,10 @@ Agent: *
 Robots: https://rmi.malik-khubiev.ru/robots.txt
 Sitemap: https://rmi.malik-khubiev.ru/sitemap.xml
 LLMs: https://rmi.malik-khubiev.ru/llms.txt
+Markdown: https://rmi.malik-khubiev.ru/index.md
 
 # Contact
 Website: https://rmi.malik-khubiev.ru/
 Phone: +7 928 388-08-85
+WhatsApp: https://wa.me/79283880885
+Telegram: https://t.me/+79283880885

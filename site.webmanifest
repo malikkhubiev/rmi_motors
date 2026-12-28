@@ -1,21 +1,24 @@
 {
-  "name": "Мастерская",
+  "name": "Мастерская | КЧР",
   "short_name": "Мастерская",
+  "description": "Ремонт авто и бытовой техники в Черкесске. Мастер с опытом более 30 лет.",
+  "lang": "ru-RU",
+  "start_url": "/",
   "icons": [
     {
-      "src": "/img/web-app-manifest-192x192.png",
+      "src": "/img/fav/web-app-manifest-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/img/web-app-manifest-512x512.png",
+      "src": "/img/fav/web-app-manifest-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#000000",
-  "background_color": "#000000",
+  "theme_color": "#050505",
+  "background_color": "#050505",
   "display": "standalone"
 }

@@ -112,19 +112,23 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Мастерская | КЧР в Черкесске. Мастер с опытом более 30 лет. Цена после осмотра не растёт. Территория ГСК Восток-5, 672">
-    <meta name="keywords" content="мастерская Черкесск, мастерская КЧР, ремонт Черкесск, мастер Черкесск, Карачаево-Черкесия, КЧР">
+    <meta name="description" content="Ремонт авто и бытовой техники в Черкесске. Мастерская | КЧР: мастер с опытом более 30 лет, сначала осмотр, потом цена. Цена после осмотра не растёт. ГСК Восток-5, 672">
+    <meta name="keywords" content="ремонт авто Черкесск, ремонт бытовой техники Черкесск, мастерская Черкесск, мастерская КЧР, ремонт Черкесск, мастер Черкесск, Карачаево-Черкесия, КЧР">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="author" content="Мастерская | КЧР">
+    <meta name="theme-color" content="#050505">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Мастерская | КЧР">
-    <meta property="og:description" content="Мастерская в Черкесске. Мастер с опытом более 30 лет. Цена после осмотра не растёт.">
+    <meta property="og:title" content="Ремонт авто и бытовой техники в Черкесске · Мастерская | КЧР">
+    <meta property="og:description" content="Мастерская в Черкесске: ремонт авто и бытовой техники. Мастер с опытом более 30 лет. Сначала осмотр, потом цена. Цена после осмотра не растёт.">
     <meta property="og:url" content="https://rmi.malik-khubiev.ru/">
     <meta property="og:locale" content="ru_RU">
     <meta property="og:site_name" content="Мастерская | КЧР">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Мастерская | КЧР">
-    <meta name="twitter:description" content="Мастерская в Черкесске. Мастер с опытом более 30 лет. Цена после осмотра не растёт.">
+    <meta property="og:image" content="https://rmi.malik-khubiev.ru/logo.png">
+    <meta property="og:image:alt" content="Мастерская | КЧР">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://rmi.malik-khubiev.ru/logo.png">
+    <meta name="twitter:title" content="Ремонт авто и бытовой техники в Черкесске · Мастерская | КЧР">
+    <meta name="twitter:description" content="Мастерская в Черкесске: ремонт авто и бытовой техники. Мастер с опытом более 30 лет. Сначала осмотр, потом цена.">
     <meta name="apple-mobile-web-app-title" content="Мастерская | КЧР" />
     <link rel="icon" type="image/x-icon" href="./img/fav/favicon.ico">
     <link rel="icon" type="image/png" href="./img/fav/favicon-96x96.png" sizes="96x96" />
@@ -135,7 +139,7 @@
     <link rel="canonical" href="https://rmi.malik-khubiev.ru/">
     <link rel="describedby" href="https://rmi.malik-khubiev.ru/llms.txt">
     <link rel="alternate" type="text/markdown" href="https://rmi.malik-khubiev.ru/index.md">
-    <title>Мастерская | КЧР</title>
+    <title>Ремонт авто и бытовой техники в Черкесске · Мастерская | КЧР</title>
     <script>
         window.PAGE_LANDING = 'home';
         window.PAGE_SECTIONS = [
@@ -279,6 +283,15 @@
             padding: 28px 0 120px;
         }
 
+        .service-kicker {
+            margin: 8px 0 0;
+            font-size: 0.78rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
         .hero {
             display: grid;
             grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
@@ -336,12 +349,73 @@
             flex: none;
         }
 
-        .lead-call__label {
-            font-size: 0.78rem;
-            letter-spacing: 0.16em;
+        .call-hint {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .call-hint__kicker {
+            font-size: 0.74rem;
+            letter-spacing: 0.18em;
             text-transform: uppercase;
             font-weight: 700;
             color: var(--muted);
+        }
+
+        .call-hint__steps {
+            list-style: none;
+            display: grid;
+            gap: 8px;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        .call-hint__steps li {
+            display: grid;
+            grid-template-columns: 28px minmax(0, 1fr);
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.92rem;
+            line-height: 1.4;
+            color: #dedede;
+        }
+
+        .call-hint__n {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            background: #fff;
+            color: #050505;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+
+        .call-hint--cta {
+            max-width: 420px;
+        }
+
+        .call-hint--cta .call-hint__kicker {
+            color: rgba(255, 255, 255, 0.62);
+        }
+
+        .call-hint--cta .call-hint__steps li {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.9);
         }
 
         .lead-call__phone {
@@ -500,7 +574,8 @@
         .cta-contact {
             display: flex;
             flex-direction: column;
-            align-items: flex-start;
+            align-items: center;
+            text-align: center;
             gap: 22px;
             min-width: 0;
         }
@@ -508,18 +583,10 @@
         .cta-phone {
             display: flex;
             flex-direction: column;
-            align-items: flex-start;
+            align-items: center;
             gap: 8px;
             color: #fff;
             text-decoration: none;
-        }
-
-        .cta-phone__label {
-            font-size: 0.74rem;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            font-weight: 700;
-            color: rgba(255, 255, 255, 0.62);
         }
 
         .cta-phone__num {
@@ -538,6 +605,7 @@
         .cta-messengers {
             display: flex;
             flex-wrap: wrap;
+            justify-content: center;
             gap: 10px;
             width: 100%;
         }
@@ -789,15 +857,22 @@
     </header>
 
     <main class="page">
+        <h2 class="service-kicker">Ремонт авто и бытовой техники</h2>
         <section class="hero">
             <h1>Сломалось —<br>приноси<br>в мастерскую</h1>
-
             <div class="subhead">
                 - Не нужно разбираться самому и искать мастеров по городу. <br> - Сначала смотрим, потом называем цену. <br> - Мастер с опытом более 30 лет.
             </div>
 
             <div class="hero-call">
-                <div class="lead-call__label">Номер мастера</div>
+                <div class="call-hint">
+                    <div class="call-hint__kicker">Позвонить мастеру</div>
+                    <ol class="call-hint__steps">
+                        <li><span class="call-hint__n" aria-hidden="true">1</span><span>Позвоните</span></li>
+                        <li><span class="call-hint__n" aria-hidden="true">2</span><span>Опишите проблему простым языком</span></li>
+                        <li><span class="call-hint__n" aria-hidden="true">3</span><span>Если всё понятно — приезжайте на осмотр и починку</span></li>
+                    </ol>
+                </div>
                 <a class="lead-call__phone" href="tel:+79283880885" data-phone-click data-phone-place="hero">+7 928 388-08-85</a>
                 <div class="hero-messengers">
                     <a class="msg-btn msg-btn--wa" href="https://wa.me/79283880885" target="_blank" rel="noopener noreferrer" data-phone-click data-phone-place="hero-whatsapp">
@@ -884,8 +959,15 @@
         <div id="zapisatsya" class="cta-black">
             <div class="cta-contact">
                 <div class="company-name-large">Мастерская | КЧР</div>
+                <div class="call-hint call-hint--cta">
+                    <div class="call-hint__kicker">Позвонить мастеру</div>
+                    <ol class="call-hint__steps">
+                        <li><span class="call-hint__n" aria-hidden="true">1</span><span>Позвоните</span></li>
+                        <li><span class="call-hint__n" aria-hidden="true">2</span><span>Опишите проблему простым языком</span></li>
+                        <li><span class="call-hint__n" aria-hidden="true">3</span><span>Если всё понятно — приезжайте на осмотр и починку</span></li>
+                    </ol>
+                </div>
                 <a class="cta-phone" href="tel:+79283880885" data-phone-click data-phone-place="bottom">
-                    <span class="cta-phone__label">Номер мастера</span>
                     <span class="cta-phone__num">+7 928 388-08-85</span>
                 </a>
                 <div class="cta-messengers">
@@ -1071,67 +1153,136 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "LocalBusiness",
-      "name": "Мастерская | КЧР",
-      "url": "https://rmi.malik-khubiev.ru/",
-      "description": "Мастерская в Черкесске, КЧР. Мастер с опытом более 30 лет. Цена после осмотра не растёт.",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "территория ГСК Восток-5, 672",
-        "addressLocality": "Черкесск",
-        "addressRegion": "Карачаево-Черкесская Республика",
-        "addressCountry": "RU"
-      },
-      "areaServed": {
-        "@type": "City",
-        "name": "Черкесск"
-      },
-      "telephone": "+7-928-388-08-85",
-      "openingHoursSpecification": [
+      "@graph": [
         {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Saturday",
-            "Sunday"
+          "@type": "WebSite",
+          "@id": "https://rmi.malik-khubiev.ru/#website",
+          "url": "https://rmi.malik-khubiev.ru/",
+          "name": "Мастерская | КЧР",
+          "inLanguage": "ru-RU",
+          "description": "Ремонт авто и бытовой техники в Черкесске. Мастер с опытом более 30 лет. Сначала осмотр, потом цена.",
+          "publisher": { "@id": "https://rmi.malik-khubiev.ru/#business" }
+        },
+        {
+          "@type": ["LocalBusiness", "AutoRepair"],
+          "@id": "https://rmi.malik-khubiev.ru/#business",
+          "name": "Мастерская | КЧР",
+          "url": "https://rmi.malik-khubiev.ru/",
+          "description": "Мастерская в Черкесске, КЧР: ремонт авто и бытовой техники. Мастер с опытом более 30 лет. Сначала смотрим, потом называем цену. Цена после осмотра не растёт.",
+          "image": "https://rmi.malik-khubiev.ru/img/fav/apple-touch-icon.png",
+          "logo": "https://rmi.malik-khubiev.ru/logo.png",
+          "telephone": "+7-928-388-08-85",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "территория ГСК Восток-5, 672",
+            "addressLocality": "Черкесск",
+            "addressRegion": "Карачаево-Черкесская Республика",
+            "addressCountry": "RU"
+          },
+          "areaServed": [
+            { "@type": "City", "name": "Черкесск" },
+            { "@type": "AdministrativeArea", "name": "Карачаево-Черкесская Республика" }
           ],
-          "opens": "10:00",
-          "closes": "21:00"
-        }
-      ]
-    }
-    </script>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Нужно ли самому разбираться в поломке?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Нет. Достаточно рассказать, что не так. Мастер посмотрит и скажет, что можно сделать."
+          "knowsAbout": [
+            "ремонт автомобилей",
+            "ремонт бытовой техники"
+          ],
+          "sameAs": [
+            "https://wa.me/79283880885",
+            "https://t.me/+79283880885"
+          ],
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "telephone": "+7-928-388-08-85",
+            "contactType": "customer service",
+            "areaServed": "RU",
+            "availableLanguage": ["Russian"]
+          },
+          "openingHoursSpecification": [
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Saturday",
+                "Sunday"
+              ],
+              "opens": "10:00",
+              "closes": "21:00"
+            }
+          ],
+          "hasOfferCatalog": {
+            "@type": "OfferCatalog",
+            "name": "Услуги мастерской",
+            "itemListElement": [
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Ремонт авто",
+                  "serviceType": "Ремонт автомобилей",
+                  "areaServed": "Черкесск"
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Ремонт бытовой техники",
+                  "serviceType": "Ремонт бытовой техники",
+                  "areaServed": "Черкесск"
+                }
+              }
+            ]
           }
         },
         {
-          "@type": "Question",
-          "name": "Цена может вырасти после осмотра?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Нет. Цена фиксированная: платите ровно столько, сколько обговорили после первичного осмотра."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Где находится мастерская и какой график работы?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Адрес: г. Черкесск, территория ГСК Восток-5, 672. График: ежедневно с 10:00 до 21:00, пятница — выходной."
-          }
+          "@type": "FAQPage",
+          "@id": "https://rmi.malik-khubiev.ru/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Что ремонтирует мастерская?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Мастерская | КЧР в Черкесске ремонтирует авто и бытовую технику. Сломалось — приносите в мастерскую."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Нужно ли самому разбираться в поломке?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Нет. Не нужно быть специалистом: расскажите, что не так, дальше мастер разберётся."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Цена может вырасти после осмотра?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Нет. Сначала смотрим, потом называем цену. Цена после осмотра не растёт: платите столько, сколько договорились."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Как записаться на осмотр?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Позвоните мастеру по номеру +7 928 388-08-85 или напишите в WhatsApp либо Telegram. Опишите проблему простым языком. Если всё понятно — приезжайте на осмотр и починку."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Где находится мастерская и какой график работы?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Адрес: г. Черкесск, территория ГСК Восток-5, 672. График: ежедневно с 10:00 до 21:00, пятница — выходной."
+              }
+            }
+          ]
         }
       ]
     }

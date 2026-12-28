@@ -3,6 +3,7 @@ Allow: /
 Allow: /llms.txt
 Allow: /ai.txt
 Allow: /index.md
+Allow: /site.webmanifest
 Disallow: /admin/
 Disallow: /leads.php
 Disallow: /api/
