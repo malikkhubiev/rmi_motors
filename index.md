@@ -19,6 +19,12 @@
 
 Клиенту не нужно быть специалистом. Достаточно рассказать, что не так.
 
+## Фото мастерской
+
+- Снаружи: белые ворота и вывеска RMI MOTORS — https://rmi.malik-khubiev.ru/img/shop/outside.webp
+- Внутри: бокс, куда заезжает машина на осмотр и ремонт — https://rmi.malik-khubiev.ru/img/shop/inside.webp
+- Рабочее место: стеллаж с инструментом — https://rmi.malik-khubiev.ru/img/shop/tools.webp
+
 ## Услуги
 
 - Ремонт авто;

@@ -123,10 +123,12 @@
     <meta property="og:url" content="https://rmi.malik-khubiev.ru/">
     <meta property="og:locale" content="ru_RU">
     <meta property="og:site_name" content="Мастерская | КЧР">
-    <meta property="og:image" content="https://rmi.malik-khubiev.ru/logo.png">
-    <meta property="og:image:alt" content="Мастерская | КЧР">
+    <meta property="og:image" content="https://rmi.malik-khubiev.ru/img/shop/outside.webp">
+    <meta property="og:image:width" content="1254">
+    <meta property="og:image:height" content="1254">
+    <meta property="og:image:alt" content="Мастерская в Черкесске: белые ворота и вывеска RMI MOTORS">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://rmi.malik-khubiev.ru/logo.png">
+    <meta name="twitter:image" content="https://rmi.malik-khubiev.ru/img/shop/outside.webp">
     <meta name="twitter:title" content="Ремонт авто в Черкесске · Мастерская | КЧР">
     <meta name="twitter:description" content="Мастерская в Черкесске: Ремонт авто. Мастер с опытом более 30 лет. Сначала осмотр, потом цена.">
     <meta name="apple-mobile-web-app-title" content="Мастерская | КЧР" />
@@ -139,6 +141,7 @@
     <link rel="canonical" href="https://rmi.malik-khubiev.ru/">
     <link rel="describedby" href="https://rmi.malik-khubiev.ru/llms.txt">
     <link rel="alternate" type="text/markdown" href="https://rmi.malik-khubiev.ru/index.md">
+    <link rel="preload" as="image" href="./img/shop/inside-1200.webp" type="image/webp">
     <title>Ремонт авто в Черкесске · Мастерская | КЧР</title>
     <script>
         window.PAGE_LANDING = 'home';
@@ -437,6 +440,188 @@
         .lead-call__phone:hover,
         .lead-call__phone:focus-visible {
             background: #ececec;
+        }
+
+        .shop {
+            margin-top: 36px;
+            scroll-margin-top: calc(var(--header-h) + 16px);
+        }
+
+        .shop .section-banner {
+            margin-top: 0;
+        }
+
+        .shop-lead {
+            margin: 10px 0 18px;
+            max-width: 40rem;
+            color: var(--muted);
+            font-size: 1.05rem;
+            line-height: 1.55;
+        }
+
+        .shop-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 12px;
+        }
+
+        .shop-shot {
+            position: relative;
+            display: block;
+            width: 100%;
+            padding: 0;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: #101010;
+            color: inherit;
+            font: inherit;
+            text-align: left;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .shop-shot--inside {
+            grid-column: 1 / -1;
+        }
+
+        .shop-shot img {
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            transform: scale(1.01);
+            transition: transform 0.45s ease;
+        }
+
+        .shop-shot--inside img {
+            aspect-ratio: 16 / 9;
+        }
+
+        .shop-shot--tools img,
+        .shop-shot--outside img {
+            aspect-ratio: 4 / 3;
+        }
+
+        .shop-shot--outside img {
+            object-position: center 42%;
+        }
+
+        .shop-shot__cap {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 52px 16px 14px;
+            background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.78));
+            pointer-events: none;
+        }
+
+        .shop-shot__kicker {
+            font-size: 0.7rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.62);
+        }
+
+        .shop-shot__title {
+            display: block;
+            font-size: 1.02rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #fff;
+        }
+
+        .shop-shot:hover img,
+        .shop-shot:focus-visible img {
+            transform: scale(1.05);
+        }
+
+        .shop-shot:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 3px;
+        }
+
+        .shop-lightbox {
+            width: min(1120px, calc(100% - 24px));
+            max-width: none;
+            max-height: calc(100vh - 24px);
+            padding: 0;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: #0a0a0a;
+            color: #fff;
+            box-shadow: var(--shadow);
+        }
+
+        .shop-lightbox::backdrop {
+            background: rgba(0, 0, 0, 0.82);
+        }
+
+        .shop-lightbox img {
+            width: 100%;
+            height: auto;
+            max-height: calc(100vh - 120px);
+            object-fit: contain;
+            background: #050505;
+        }
+
+        .shop-lightbox__bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 12px 14px 14px;
+        }
+
+        .shop-lightbox__cap {
+            margin: 0;
+            font-size: 0.95rem;
+            color: var(--muted);
+        }
+
+        .shop-lightbox__close {
+            flex: 0 0 auto;
+            min-height: 42px;
+            padding: 0 16px;
+            border: 0;
+            border-radius: 999px;
+            background: #fff;
+            color: #050505;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .shop-lightbox__close:hover,
+        .shop-lightbox__close:focus-visible {
+            background: #ececec;
+        }
+
+        .cta-place {
+            margin: 0 0 18px;
+            overflow: hidden;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .cta-place img {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+            object-position: center 42%;
+        }
+
+        .cta-place figcaption {
+            padding: 10px 12px 12px;
+            font-size: 0.88rem;
+            line-height: 1.4;
+            color: rgba(255, 255, 255, 0.72);
+            background: rgba(255, 255, 255, 0.04);
         }
 
         .section-banner {
@@ -804,6 +989,14 @@
             .benefits-grid {
                 grid-template-columns: 1fr;
             }
+            .shop-grid {
+                grid-template-columns: 1fr;
+            }
+            .shop-shot--inside img,
+            .shop-shot--tools img,
+            .shop-shot--outside img {
+                aspect-ratio: 16 / 10;
+            }
         }
 
         @media (max-width: 640px) {
@@ -834,6 +1027,12 @@
             }
             .msg-btn { flex-basis: 100%; }
             .page { padding-bottom: 48px; }
+            .shop-shot {
+                border-radius: 20px;
+            }
+            .shop-lightbox {
+                border-radius: 18px;
+            }
         }
 
         @media (min-width: 720px) {
@@ -842,6 +1041,13 @@
 
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
+            .shop-shot img {
+                transition: none;
+            }
+            .shop-shot:hover img,
+            .shop-shot:focus-visible img {
+                transform: none;
+            }
         }
     </style>
 </head>
@@ -861,7 +1067,9 @@
         <section class="hero">
             <h1>Сломалось —<br>приноси<br>в мастерскую</h1>
             <div class="subhead">
-                - Не нужно разбираться самому и искать мастеров по городу. <br> - Сначала смотрим, потом называем цену. <br> - Мастер с опытом более 30 лет.
+                Не нужно разбираться самому и искать мастеров по городу.<br>
+                Сначала смотрим, потом называем цену.<br>
+                Мастер с опытом более 30 лет.
             </div>
 
             <div class="hero-call">
@@ -887,7 +1095,62 @@
             </div>
         </section>
 
-                <div id="preimushestva" class="section-banner">
+        <section id="masterskaya" class="shop" aria-labelledby="shopTitle">
+            <div class="section-banner">
+                <div class="section-banner__title" id="shopTitle">Мастерская</div>
+            </div>
+            <div class="shop-grid">
+                <button class="shop-shot shop-shot--inside">
+                    <img
+                        src="./img/shop/inside-1200.webp"
+                        srcset="./img/shop/inside-800.webp 800w, ./img/shop/inside-1200.webp 1200w, ./img/shop/inside-1672.webp 1672w"
+                        sizes="(max-width: 900px) 100vw, min(1120px, 100vw - 32px)"
+                        width="1672"
+                        height="941"
+                        alt="Бокс мастерской: чёрный автомобиль внутри гаража в Черкесске"
+                        decoding="async"
+                    >
+                    <span class="shop-shot__cap" aria-hidden="true">
+                        <span class="shop-shot__kicker">01</span>
+                        <span class="shop-shot__title">Мастерская внутри</span>
+                    </span>
+                </button>
+                <button class="shop-shot shop-shot--outside">
+                    <img
+                        src="./img/shop/outside-960.webp"
+                        srcset="./img/shop/outside-640.webp 640w, ./img/shop/outside-960.webp 960w, ./img/shop/outside-1254.webp 1254w"
+                        sizes="(max-width: 900px) 100vw, 50vw"
+                        width="1254"
+                        height="1254"
+                        alt="Вход в мастерскую: белые ворота и вывеска RMI MOTORS, ГСК Восток-5"
+                        loading="lazy"
+                        decoding="async"
+                    >
+                    <span class="shop-shot__cap" aria-hidden="true">
+                        <span class="shop-shot__kicker">02</span>
+                        <span class="shop-shot__title">Мастерская снаружи</span>
+                    </span>
+                </button>
+                <button class="shop-shot shop-shot--tools" type="button">
+                    <img
+                        src="./img/shop/tools-1200.webp"
+                        srcset="./img/shop/tools-800.webp 800w, ./img/shop/tools-1200.webp 1200w, ./img/shop/tools-1672.webp 1672w"
+                        sizes="(max-width: 900px) 100vw, 50vw"
+                        width="1672"
+                        height="941"
+                        alt="Рабочее место мастера: стеллаж с инструментом в мастерской"
+                        loading="lazy"
+                        decoding="async"
+                    >
+                    <span class="shop-shot__cap" aria-hidden="true">
+                        <span class="shop-shot__kicker">03</span>
+                        <span class="shop-shot__title">Рабочее место мастера</span>
+                    </span>
+                </button>
+            </div>
+        </section>
+
+        <div id="preimushestva" class="section-banner">
             <div class="section-banner__title">Преимущества</div>
         </div>
 
@@ -999,6 +1262,14 @@
             </div>
         </div>
 
+        <dialog class="shop-lightbox" id="shopLightbox" aria-label="Фото мастерской">
+            <img id="shopLightboxImg" alt="">
+            <div class="shop-lightbox__bar">
+                <p class="shop-lightbox__cap" id="shopLightboxCap"></p>
+                <button class="shop-lightbox__close" type="button" id="shopLightboxClose">Закрыть</button>
+            </div>
+        </dialog>
+
         <div class="footer-note">
             Мастерская | КЧР · ИП Хубиев М. М. · звоните и пишите
             <br><span><a href="./offer.html">Оферта</a> · <a href="./privacy.html">Персональные данные</a> · <a href="./consent.html">Согласие</a></span>
@@ -1025,6 +1296,29 @@
                     if (item.getAttribute('data-day') === today) {
                         item.classList.add('is-today');
                     }
+                });
+            }
+
+            const shopLightbox = document.getElementById('shopLightbox');
+            const shopLightboxImg = document.getElementById('shopLightboxImg');
+            const shopLightboxCap = document.getElementById('shopLightboxCap');
+            const shopLightboxClose = document.getElementById('shopLightboxClose');
+            function closeShopLightbox() {
+                if (shopLightbox && shopLightbox.open) shopLightbox.close();
+            }
+            document.querySelectorAll('[data-shop-open]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    if (!shopLightbox || !shopLightboxImg) return;
+                    shopLightboxImg.src = btn.getAttribute('data-shop-src') || '';
+                    shopLightboxImg.alt = btn.getAttribute('data-shop-alt') || '';
+                    if (shopLightboxCap) shopLightboxCap.textContent = btn.getAttribute('data-shop-cap') || '';
+                    if (typeof shopLightbox.showModal === 'function') shopLightbox.showModal();
+                });
+            });
+            if (shopLightboxClose) shopLightboxClose.addEventListener('click', closeShopLightbox);
+            if (shopLightbox) {
+                shopLightbox.addEventListener('click', function (e) {
+                    if (e.target === shopLightbox) closeShopLightbox();
                 });
             }
 
@@ -1082,7 +1376,10 @@
                 });
             }
             document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape') closeRmiAlert();
+                if (e.key === 'Escape') {
+                    closeRmiAlert();
+                    closeShopLightbox();
+                }
             });
 
             // Spent 60+ seconds on the page
@@ -1169,7 +1466,11 @@
           "name": "Мастерская | КЧР",
           "url": "https://rmi.malik-khubiev.ru/",
           "description": "Мастерская в Черкесске, КЧР: Ремонт авто. Мастер с опытом более 30 лет. Сначала смотрим, потом называем цену. Цена после осмотра не растёт.",
-          "image": "https://rmi.malik-khubiev.ru/img/fav/apple-touch-icon.png",
+          "image": [
+            "https://rmi.malik-khubiev.ru/img/shop/outside.webp",
+            "https://rmi.malik-khubiev.ru/img/shop/inside.webp",
+            "https://rmi.malik-khubiev.ru/img/shop/tools.webp"
+          ],
           "logo": "https://rmi.malik-khubiev.ru/logo.png",
           "telephone": "+7-928-388-08-85",
           "address": {
