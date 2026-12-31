@@ -1,7 +1,7 @@
-# AI Content Usage Policy — Мастерская | КЧР
+# AI Content Usage Policy — Хубиев Мусса Магометович
 
 Spec-Version: 1.0
-Site-Name: Мастерская | КЧР
+Site-Name: Хубиев Мусса Магометович
 Site-URL: https://rmi.malik-khubiev.ru/
 Generated-At: 2026-12-28T00:00:00Z
 
