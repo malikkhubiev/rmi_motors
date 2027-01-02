@@ -38,42 +38,7 @@ function notify_new_lead(array $lead): bool
 }
 
 /**
- * Пуш в MAX по поведенческим метрикам (один раз на визитора на событие).
- * kind: dwell_60 | form_view | form_focus | form_start | form_validation_error
- *     | form_submit_click | form_submit_success | form_submit_error
- */
-function notify_traffic_signal(string $kind): bool
-{
-    $labels = [
-        'dwell_60' => 'На сайте больше 60 секунд',
-        'form' => 'Кликнул по форме',
-        'form_view' => 'Увидел форму',
-        'form_focus' => 'Поставил курсор в форму',
-        'form_start' => 'Начал заполнять форму',
-        'form_validation_error' => 'Ошибка проверки формы',
-        'form_submit_click' => 'Нажал «Оставить заявку»',
-        'form_submit_success' => 'Форма отправилась успешно',
-        'form_submit_error' => 'Форма не отправилась',
-    ];
-    if (!isset($labels[$kind])) {
-        return false;
-    }
-
-    $cfg = app_config();
-    $siteUrl = rtrim((string) ($cfg['site_url'] ?? 'https://rmi.malik-khubiev.ru'), '/');
-    $adminUrl = $siteUrl . '/traffic.php';
-
-    [$dateStr, $timeStr] = notify_now_parts();
-    $text = "Тип: {$kind}\n"
-        . $labels[$kind] . "\n"
-        . "Дата: {$dateStr}\n"
-        . "Время: {$timeStr}";
-
-    return notify_max_push($text, $adminUrl, 'Открыть трафик');
-}
-
-/**
- * Пуш в MAX: клик по телефону на сайте (звонок).
+ * Пуш в MAX: клик по телефону, WhatsApp или Telegram.
  *
  * @param array<string,mixed> $ctx
  */
@@ -90,17 +55,29 @@ function notify_phone_click(string $place = '', array $ctx = []): bool
         'alert' => 'модалка',
         'whatsapp' => 'WhatsApp',
         'telegram' => 'Telegram',
+        'hero-whatsapp' => 'WhatsApp, первый экран',
+        'hero-telegram' => 'Telegram, первый экран',
+        'alert-whatsapp' => 'WhatsApp, модалка',
+        'alert-telegram' => 'Telegram, модалка',
     ];
-    $placeKey = preg_replace('/[^a-z_]/', '', strtolower($place)) ?: '';
+    $placeKey = preg_replace('/[^a-z_-]/', '', strtolower($place)) ?: '';
     $placeText = $placeLabels[$placeKey] ?? ($placeKey !== '' ? $placeKey : '');
 
     require_once __DIR__ . '/client_context.php';
     $ctxLine = client_context_label($ctx);
 
     [$dateStr, $timeStr] = notify_now_parts();
-    $isMessenger = $placeKey === 'whatsapp' || $placeKey === 'telegram';
-    $text = ($isMessenger ? "Написал в {$placeText}" : 'Кликнул по телефону') . " — {$product}\n"
-        . (!$isMessenger && $placeText !== '' ? "Где: {$placeText}\n" : '')
+    $isWhatsApp = str_contains($placeKey, 'whatsapp');
+    $isTelegram = str_contains($placeKey, 'telegram');
+    if ($isWhatsApp) {
+        $head = 'Написал в WhatsApp';
+    } elseif ($isTelegram) {
+        $head = 'Написал в Telegram';
+    } else {
+        $head = 'Кликнул по телефону';
+    }
+    $text = $head . " — {$product}\n"
+        . ($placeText !== '' ? "Где: {$placeText}\n" : '')
         . ($ctxLine !== '' ? "Устройство: {$ctxLine}\n" : '')
         . "Дата: {$dateStr}\n"
         . "Время: {$timeStr}";

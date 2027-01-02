@@ -19,7 +19,7 @@ return [
         'charset' => 'utf8mb4',
     ],
 
-    // Пуш в MAX: новая заявка + метрики (60 сек / клик по форме)
+    // Пуш в MAX: клик по телефону, WhatsApp или Telegram
     'notify' => [
         'enabled' => true,
         'timezone' => 'Europe/Moscow',

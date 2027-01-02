@@ -222,12 +222,6 @@ function visitors_track(array $data): ?array
         $ins = $pdo->prepare($sql);
         $ins->execute($params);
         $id = (int) $pdo->lastInsertId();
-        visitors_notify_first_signals([
-            'prev_dwell' => 0,
-            'new_dwell' => $dwell,
-            'prev_form' => 0,
-            'new_form' => $touchedForm,
-        ]);
         return ['id' => $id, 'dwell' => $dwell];
     }
 
@@ -312,32 +306,7 @@ function visitors_track(array $data): ?array
     );
     $upd->execute($params);
 
-    visitors_notify_first_signals([
-        'prev_dwell' => $prevDwell,
-        'new_dwell' => $newDwell,
-        'prev_form' => $prevForm,
-        'new_form' => $newForm,
-    ]);
-
     return ['id' => (int) $row['id'], 'dwell' => $newDwell];
-}
-
-/**
- * Один раз на визитора: пуш в MAX при первом пересечении метрики.
- *
- * @param array{prev_dwell:int,new_dwell:int,prev_form:int,new_form:int} $s
- */
-function visitors_notify_first_signals(array $s): void
-{
-    try {
-        require_once __DIR__ . '/notify.php';
-        if ((int) $s['prev_dwell'] < 60 && (int) $s['new_dwell'] >= 60) {
-            notify_traffic_signal('dwell_60');
-        }
-        // Форма теперь шлёт отдельные типы: form_view, form_focus, ...
-    } catch (Throwable $e) {
-        // трекинг не должен падать из‑за пуша
-    }
 }
 
 /**
@@ -382,14 +351,6 @@ function visitors_record_form_event(string $visitorKey, string $event): array
             }
         } catch (Throwable $e) {
             $saved = false;
-        }
-    }
-
-    if ($first) {
-        try {
-            require_once __DIR__ . '/notify.php';
-            notify_traffic_signal($event);
-        } catch (Throwable $e) {
         }
     }
 

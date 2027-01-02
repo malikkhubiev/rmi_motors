@@ -903,10 +903,10 @@
             inset: 0;
             z-index: 9999;
             display: flex;
-            align-items: flex-end;
+            align-items: center;
             justify-content: center;
             padding: 18px;
-            background: rgba(0, 0, 0, 0.72);
+            background: rgba(0, 0, 0, 0.78);
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.28s ease;
@@ -916,55 +916,112 @@
             pointer-events: auto;
         }
         .rmi-alert__card {
-            width: min(440px, 100%);
-            background: #121212;
+            position: relative;
+            width: min(460px, 100%);
+            background:
+                radial-gradient(280px 140px at 50% -10%, rgba(232, 196, 106, 0.22), transparent 70%),
+                #121212;
             color: #f4f4f4;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 22px;
-            padding: 22px 22px 18px;
-            transform: translateY(18px);
+            border: 1px solid rgba(232, 196, 106, 0.38);
+            border-radius: 28px;
+            padding: 28px 22px 22px;
+            text-align: center;
+            transform: translateY(16px) scale(0.98);
             transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+            box-shadow:
+                0 24px 60px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(232, 196, 106, 0.08);
         }
         .rmi-alert.is-open .rmi-alert__card {
-            transform: translateY(0);
+            transform: translateY(0) scale(1);
         }
-        .rmi-alert__text {
-            margin: 0;
-            font-size: 1.02rem;
-            line-height: 1.55;
-            white-space: pre-line;
-        }
-        .rmi-alert__phone {
-            display: inline-block;
-            margin-top: 14px;
-            font-size: 1.35rem;
-            font-weight: 700;
+        .rmi-alert__close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            border: 0;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
             color: #fff;
-            text-decoration: none;
-            line-height: 1.2;
+            font: inherit;
+            font-size: 1.2rem;
+            line-height: 1;
+            cursor: pointer;
         }
-        .rmi-alert__phone:hover { opacity: 0.7; }
-        .rmi-alert__actions {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 18px;
+        .rmi-alert__close:hover,
+        .rmi-alert__close:focus-visible {
+            background: rgba(255, 255, 255, 0.12);
         }
-        .rmi-alert__call {
+        .rmi-alert__gift {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border: 0;
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 12px;
+            border-radius: 22px;
+            background: linear-gradient(180deg, #f3d48a, #c9a14a);
+            color: #2a1d05;
+            box-shadow: 0 10px 24px rgba(201, 161, 74, 0.28);
+        }
+        .rmi-alert__gift svg {
+            width: 36px;
+            height: 36px;
+        }
+        .rmi-alert__kicker {
+            margin: 0 0 8px;
+            font-size: 0.74rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #e8c46a;
+        }
+        .rmi-alert__title {
+            margin: 0 0 12px;
+            font-family: Widock, TikTokSans, sans-serif;
+            font-size: clamp(1.35rem, 4.4vw, 1.7rem);
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+            color: #fff;
+        }
+        .rmi-alert__text {
+            margin: 0 auto;
+            max-width: 36ch;
+            font-size: 1.02rem;
+            line-height: 1.55;
+            color: #d8d8d8;
+        }
+        .rmi-alert__phone {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-top: 18px;
+            min-height: 52px;
+            padding: 0 18px;
+            border-radius: 999px;
             background: #fff;
             color: #050505;
-            font: inherit;
-            font-size: 0.95rem;
+            font-size: 1.28rem;
             font-weight: 700;
-            padding: 12px 22px;
-            border-radius: 999px;
             text-decoration: none;
+            line-height: 1.2;
         }
-        .rmi-alert__call:hover { background: #ececec; }
+        .rmi-alert__phone:hover,
+        .rmi-alert__phone:focus-visible {
+            background: #ececec;
+        }
+        .rmi-alert__messengers {
+            display: grid;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .rmi-alert__messengers .msg-btn {
+            width: 100%;
+            flex: none;
+        }
 
         @media (max-width: 900px) {
             .cta-black {
@@ -1033,10 +1090,10 @@
             .shop-lightbox {
                 border-radius: 18px;
             }
-        }
-
-        @media (min-width: 720px) {
-            .rmi-alert { align-items: center; }
+            .rmi-alert__card {
+                padding: 26px 16px 18px;
+                border-radius: 24px;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -1271,12 +1328,31 @@
         </div>
     </main>
 
-    <div class="rmi-alert" id="rmiAlert" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="rmiAlertText">
+    <div class="rmi-alert" id="rmiAlert" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="rmiAlertTitle">
         <div class="rmi-alert__card">
-            <p class="rmi-alert__text" id="rmiAlertText"></p>
-            <a class="rmi-alert__phone" id="rmiAlertPhone" href="tel:+79283880885">8 928 388-08-85</a>
-            <div class="rmi-alert__actions">
-                <a class="rmi-alert__call" id="rmiAlertCall" href="tel:+79283880885" data-phone-click data-phone-place="alert">Позвонить</a>
+            <button class="rmi-alert__close" id="rmiAlertClose" type="button" aria-label="Закрыть">×</button>
+            <div class="rmi-alert__gift" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9Z" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H19.5A1.5 1.5 0 0 1 21 7.5V11H3V7.5Z" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M12 6v15" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M12 6c0-2 1.2-3.4 2.8-3.4 1.4 0 2.4 1 2.4 2.3 0 1.8-2 2.5-5.2 1.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M12 6c0-2-1.2-3.4-2.8-3.4C7.8 2.6 6.8 3.6 6.8 4.9c0 1.8 2 2.5 5.2 1.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <p class="rmi-alert__kicker">Подарок за внимание</p>
+            <h2 class="rmi-alert__title" id="rmiAlertTitle">Вам полагается скидка</h2>
+            <p class="rmi-alert__text" id="rmiAlertText">Мы проанализировали ваше поведение.<br>Вы - человек.<br>Ваш звонок будет выгоднее с точки зрения рекламы чем звонки от ботов, поэтому вам полагается скидка.</p>
+            <a class="rmi-alert__phone" id="rmiAlertPhone" href="tel:+79283880885" data-phone-click data-phone-place="alert">+7 928 388-08-85</a>
+            <div class="rmi-alert__messengers">
+                <a class="msg-btn msg-btn--wa" href="https://wa.me/79283880885" target="_blank" rel="noopener noreferrer" data-phone-click data-phone-place="alert-whatsapp">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.04 2C6.58 2 2.15 6.4 2.15 11.83c0 1.74.46 3.44 1.34 4.94L2 22l5.39-1.41a10 10 0 0 0 4.65 1.18h.01c5.46 0 9.89-4.4 9.89-9.83C21.94 6.4 17.5 2 12.04 2zm5.76 13.92c-.24.68-1.4 1.25-1.94 1.33-.5.08-1.12.11-1.81-.11-.42-.14-.95-.31-1.64-.61-2.88-1.25-4.76-4.15-4.9-4.34-.14-.2-1.16-1.54-1.16-2.94 0-1.4.73-2.09 1-2.37.24-.26.64-.38.86-.38.21 0 .43 0 .62.01.2.01.46-.07.72.55.27.64.9 2.2.98 2.36.08.16.13.35.03.56-.1.21-.16.34-.31.52-.16.18-.33.4-.47.54-.16.15-.32.32-.14.62.18.3.81 1.33 1.74 2.16 1.2 1.06 2.2 1.39 2.52 1.55.32.15.5.13.69-.08.18-.21.78-.9.99-1.21.21-.31.42-.26.7-.15.28.1 1.79.84 2.1.99.3.16.5.23.58.36.07.13.07.76-.17 1.44z"/></svg>
+                    WhatsApp
+                </a>
+                <a class="msg-btn msg-btn--tg" href="https://t.me/+79283880885" target="_blank" rel="noopener noreferrer" data-phone-click data-phone-place="alert-telegram">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M21.15 3.35 2.7 10.48c-1.26.5-1.25 1.2-.23 1.51l4.74 1.48 11-6.94c.52-.32 1-.15.61.21l-8.9 8.04-.34 5.1c.5 0 .72-.23.99-.5l2.39-2.31 4.97 3.67c.92.51 1.58.25 1.81-.85l3.27-15.42c.33-1.34-.51-1.95-1.86-1.52z"/></svg>
+                    Telegram
+                </a>
             </div>
         </div>
     </div>
@@ -1316,15 +1392,15 @@
                 });
             }
 
-            const MASTER_PHONE_DISPLAY = '8 928 388-08-85';
+            const MASTER_PHONE_DISPLAY = '+7 928 388-08-85';
             const MASTER_PHONE_TEL = 'tel:+79283880885';
             const ALERT_DWELL_60 =
-                'Чтобы не тратить время на чтение, можешь просто позвонить мастеру.\nЗа пару минут получишь ответы на вопросы и договоришься с мастером по времени.';
+                'Мы проанализировали ваше поведение.<br>Вы - человек.<br>Ваш звонок будет выгоднее с точки зрения рекламы чем звонки от ботов, поэтому вам полагается скидка.';
 
             const alertRoot = document.getElementById('rmiAlert');
             const alertText = document.getElementById('rmiAlertText');
             const alertPhone = document.getElementById('rmiAlertPhone');
-            const alertCall = document.getElementById('rmiAlertCall');
+            const alertClose = document.getElementById('rmiAlertClose');
             let alertOpen = false;
             const shownKeys = Object.create(null);
 
@@ -1347,14 +1423,10 @@
             function showRmiAlert(key, message) {
                 if (!alertRoot || !alertText || sessionShown(key) || alertOpen) return;
                 markShown(key);
-                alertText.textContent = message;
+                if (message) alertText.innerHTML = message;
                 if (alertPhone) {
                     alertPhone.href = MASTER_PHONE_TEL;
                     alertPhone.textContent = MASTER_PHONE_DISPLAY;
-                }
-                if (alertCall) {
-                    alertCall.href = MASTER_PHONE_TEL;
-                    alertCall.textContent = 'Позвонить';
                 }
                 alertRoot.hidden = false;
                 alertRoot.setAttribute('aria-hidden', 'false');
@@ -1362,11 +1434,13 @@
                 window.requestAnimationFrame(function () {
                     alertRoot.classList.add('is-open');
                 });
+                if (alertClose) alertClose.focus();
             }
-            if (alertCall) alertCall.addEventListener('click', closeRmiAlert);
+            if (alertClose) alertClose.addEventListener('click', closeRmiAlert);
             if (alertRoot) {
                 alertRoot.addEventListener('click', function (e) {
                     if (e.target === alertRoot) closeRmiAlert();
+                    if (e.target.closest && e.target.closest('a[data-phone-click]')) closeRmiAlert();
                 });
             }
             document.addEventListener('keydown', function (e) {
